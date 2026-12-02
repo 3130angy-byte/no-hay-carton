@@ -966,6 +966,7 @@ body.vt-full .vt-turno { top: 58px; }
   <div class="foot-orn" aria-hidden="true"><svg viewBox="0 0 240 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M2 8h92M146 8h92"/><path d="M94 8c4-6 9-6 11 0-2 6-7 6-11 0zM146 8c-4-6-9-6-11 0 2 6 7 6 11 0z"/><path d="M120 1l7 7-7 7-7-7z" fill="currentColor"/><circle cx="108" cy="8" r="1.6" fill="currentColor"/><circle cx="132" cy="8" r="1.6" fill="currentColor"/></svg></div>
   <p>Reglas de creación de personaje de nivel 1 según el Manual del Jugador de D&amp;D (2024), con resúmenes propios. Los textos marcados como oficiales en el compendio y en el bestiario proceden del SRD 5.2.1; los demás monstruos llevan los datos de juego con un resumen propio.</p>
   <p>Esta obra incluye material procedente del documento de referencia del sistema 5.2.1 (“SRD 5.2.1”) de Wizards of the Coast LLC, disponible en <a href="https://www.dndbeyond.com/srd" target="_blank" rel="noopener">https://www.dndbeyond.com/srd</a>. La licencia sobre el SRD 5.2.1 se concede de acuerdo con la licencia internacional de atribución/reconocimiento 4.0 de Creative Commons, disponible en <a href="https://creativecommons.org/licenses/by/4.0/legalcode" target="_blank" rel="noopener">https://creativecommons.org/licenses/by/4.0/legalcode</a>.</p>
+  <p>El símbolo del 20 en los dados 3D es el del Digispirit del Hielo de Digimon Frontier (© Akiyoshi Hongo, Toei Animation), redibujado como homenaje de fans.</p>
   <p>Dados 3D: <a href="https://github.com/richardhealy/open-dice" target="_blank" rel="noopener">open-dice-dnd</a> (licencia MIT), con <a href="https://threejs.org/" target="_blank" rel="noopener">three.js</a> (MIT) y <a href="https://github.com/pmndrs/cannon-es" target="_blank" rel="noopener">cannon-es</a> (MIT); sus números usan la fuente Cinzel (SIL Open Font License 1.1). Van incluidos en la app.</p>
   <p>Importador de PDF: <a href="https://github.com/Hopding/pdf-lib" target="_blank" rel="noopener">pdf-lib</a> (licencia MIT), incluido en la app. Tu PDF se lee en tu navegador y no se envía a ningún sitio.</p>
   <p>Ficha en PDF: html2canvas y jsPDF (licencia MIT); lector de PDF: PDF.js (Apache 2.0). Licencias completas en <a href="lib/LICENCIAS.txt" target="_blank" rel="noopener">lib/LICENCIAS.txt</a>; fuentes con licencia SIL Open Font License 1.1 (<a href="fuentes/OFL.txt" target="_blank" rel="noopener">fuentes/OFL.txt</a>).</p>
@@ -3368,6 +3369,31 @@ function rollFree(expr, label) {
 // ---------- dados 3D (open-dice-dnd, MIT) con respaldo a los clásicos ----------
 const DICE3D_URL = './lib/open-dice-dnd.es.js';
 const D3 = { pref: lsGet('forja-dados', '3d'), st: 'off', p: null, roller: null, mod: null, el: null, hideT: null, err: '' };
+// Diseño «Hielo» de los dados 3D. Las aristas son una capa de color (no hay metal verde) y en el d10/d100
+// solo se pintan los lados 1 y 2 de su triángulo: el lado 0 es la unión con el cinturón, en el mismo plano.
+const HIELO_NARANJA = '#F05A00', HIELO_BORDE = '#3A1200', HIELO_VERDE = '#7CF27A';
+function simboloHielo() {
+  const t = ['M16.5 35.5H39.5V57L18.5 71V106', 'M102.5 35.5H79.5V57L100.5 71V106', 'M59.5 28.5V104'].map(d => `<path d="${d}"/>`).join('');
+  return 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="7.5 8.5 104 104"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><g stroke="${HIELO_BORDE}" stroke-width="13">${t}</g><g stroke="${HIELO_NARANJA}" stroke-width="9">${t}</g></g><circle cx="59.5" cy="13.5" r="6.5" fill="${HIELO_BORDE}"/><circle cx="59.5" cy="13.5" r="4.5" fill="${HIELO_NARANJA}"/></svg>`);
+}
+function registraHielo(mod) {
+  try {
+    const v = (s, j) => { const a = Math.PI * 2 * j / s; return (Math.cos(a) * 0.92).toFixed(4) + ' ' + (Math.sin(a) * 0.92).toFixed(4); };
+    const lado = (s, j) => ({ d: 'M ' + v(s, j) + ' L ' + v(s, (j + 1) % s), stroke: 0.12, fill: false });
+    const todos = s => Array.from({ length: s }, (_, j) => lado(s, j));
+    try { mod.registerDecorArt('aristas-hielo', { tri: todos(3), triCorners: todos(3), square: todos(4), pent: todos(5), kite: [lado(3, 1), lado(3, 2)] }); } catch (_) { /* ya estaba registrada */ }
+    mod.registerDiceSet({
+      id: 'hielo', name: 'Hielo', family: 'glass',
+      body: { color: '#9FD8F0', depthColor: '#1F6E9E', vignette: 0.9, texture: { kind: 'veins', color2: '#F4FCFF', contrast: 0.55, scale: 3, perFace: true }, envMapIntensity: 1.6 },
+      edge: { metal: 'none' },
+      numeral: { color: HIELO_NARANJA, style: 'flat', outline: { color: HIELO_BORDE, width: 0.07 } },
+      decor: [{ art: 'aristas-hielo', color: HIELO_VERDE, relief: 0.5, glow: 0.35 }],
+      decals: { d20: { '20': { src: simboloHielo(), scale: 0.62 } } },
+      swatch: ['#9FD8F0', HIELO_VERDE, HIELO_NARANJA],
+    }, { replace: true });
+    return true;
+  } catch (_) { return false; }
+}
 function dice3dWanted() { return D3.pref === '3d' && !reducedMotion(); }
 function setDicePref(v) { D3.pref = v === '3d' ? '3d' : 'clasico'; lsSet('forja-dados', D3.pref); if (D3.pref === '3d') loadDice3d(); else if (D3.roller) { try { D3.roller.reset(); } catch (_) {} } }
 function loadDice3d() {
@@ -3380,8 +3406,9 @@ function loadDice3d() {
     const mod = await import(DICE3D_URL);
     const el = document.createElement('div'); el.id = 'dice3d'; el.setAttribute('aria-hidden', 'true');
     document.body.appendChild(el);
-    D3.mod = mod; D3.el = el;
+    D3.mod = mod; D3.el = el; D3.set = registraHielo(mod) ? 'hielo' : null;
     D3.roller = new mod.DiceRoller({ container: el, throwSpeed: 15, throwSpin: 20 });
+    if (D3.set && D3.roller.preloadSets) D3.roller.preloadSets([D3.set]).catch(() => {});
     D3.st = 'ready';
     return true;
   })().catch(e => {
@@ -3414,6 +3441,7 @@ async function animate3d(rec) {
   const cfg = show.map(d => ({
     dice: 'd' + d.s,
     rolled: d.s === 10 ? d.v % 10 : d.s === 100 ? d.v % 100 : d.v,
+    set: d.off || d.neg || !D3.set ? 'classic' : D3.set,
     diceColor: 0xffffff,
     backgroundColor: d.off ? '#3a2a20' : d.neg ? '#2b3a4a' : '#a8231b',
     textColor: d.off ? '#b9a585' : '#f6d98a',
