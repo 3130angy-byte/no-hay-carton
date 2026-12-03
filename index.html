@@ -3378,24 +3378,36 @@ function simboloHielo() {
 }
 function registraHielo(mod) {
   try {
-    const v = (s, j) => { const a = Math.PI * 2 * j / s; return (Math.cos(a) * 0.92).toFixed(4) + ' ' + (Math.sin(a) * 0.92).toFixed(4); };
-    const lado = (s, j) => ({ d: 'M ' + v(s, j) + ' L ' + v(s, (j + 1) % s), stroke: 0.12, fill: false });
+    const v = (s, j) => { const a = Math.PI * 2 * j / s; return (Math.cos(a) * 0.975).toFixed(4) + ' ' + (Math.sin(a) * 0.975).toFixed(4); };
+    const lado = (s, j) => ({ d: 'M ' + v(s, j) + ' L ' + v(s, (j + 1) % s), stroke: 0.16, fill: false });
     const todos = s => Array.from({ length: s }, (_, j) => lado(s, j));
-    try { mod.registerDecorArt('aristas-hielo', { tri: todos(3), triCorners: todos(3), square: todos(4), pent: todos(5), kite: [lado(3, 1), lado(3, 2)] }); } catch (_) { /* ya estaba registrada */ }
-    mod.registerDiceSet({
-      id: 'hielo', name: 'Hielo', family: 'glass',
-      body: { color: '#9FD8F0', depthColor: '#1F6E9E', vignette: 0.9, texture: { kind: 'veins', color2: '#F4FCFF', contrast: 0.55, scale: 3, perFace: true }, envMapIntensity: 1.6 },
-      edge: { metal: 'none' },
-      numeral: { color: HIELO_NARANJA, style: 'flat', outline: { color: HIELO_BORDE, width: 0.07 } },
-      decor: [{ art: 'aristas-hielo', color: HIELO_VERDE, relief: 0.5, glow: 0.35 }],
+    try { mod.registerDecorArt('borde-hielo', { tri: todos(3), triCorners: todos(3), square: todos(4), pent: todos(5), kite: [lado(3, 1), lado(3, 2)] }); } catch (_) { /* ya estaba registrada */ }
+    // el d20 lleva vetas más suaves y contorno más grueso para que sus números, más pequeños, se lean bien
+    const diseno = (id, vetas, contorno) => mod.registerDiceSet({
+      id, name: 'Hielo', family: 'glass',
+      body: { color: '#9FD8F0', depthColor: '#1F6E9E', vignette: 0.9, texture: { kind: 'veins', color2: '#F4FCFF', contrast: vetas, scale: 3, perFace: true }, envMapIntensity: 1.6 },
+      edge: { metal: 'bronze' }, // marca: el bisel de bronce se tiñe de verde en tiñeHielo
+      numeral: { color: HIELO_NARANJA, style: 'flat', outline: { color: HIELO_BORDE, width: contorno } },
+      decor: [{ art: 'borde-hielo', color: HIELO_VERDE, relief: 0 }],
       decals: { d20: { '20': { src: simboloHielo(), scale: 0.62 } } },
       swatch: ['#9FD8F0', HIELO_VERDE, HIELO_NARANJA],
     }, { replace: true });
+    diseno('hielo', 0.55, 0.07); diseno('hielo-d20', 0.3, 0.09);
     return true;
   } catch (_) { return false; }
 }
-function dice3dWanted() { return D3.pref === '3d' && !reducedMotion(); }
-function setDicePref(v) { D3.pref = v === '3d' ? '3d' : 'clasico'; lsSet('forja-dados', D3.pref); if (D3.pref === '3d') loadDice3d(); else if (D3.roller) { try { D3.roller.reset(); } catch (_) {} } }
+// La librería solo admite biseles de metal; los del diseño Hielo (bronce) se tiñen de verde, y su d20 se agranda un poco.
+function tiñeHielo(o) {
+  const mats = o && o.isMesh && Array.isArray(o.material) ? o.material : null; const e = mats && mats[0];
+  if (!e || !e.color || e.metalness !== 1 || e.color.getHexString() !== 'b07a3a') return;
+  e.color.set(HIELO_VERDE); e.metalness = 0.25; e.roughness = 0.3;
+  if (e.emissive) { e.emissive.set('#1E5A1C'); e.emissiveIntensity = 0.4; }
+  e.needsUpdate = true;
+  if (mats.length >= 21) o.scale.multiplyScalar(1.15);
+}
+const es3d = () => D3.pref === '3d' || D3.pref === 'hielo';
+function dice3dWanted() { return es3d() && !reducedMotion(); }
+function setDicePref(v) { D3.pref = v === '3d' || v === 'hielo' ? v : 'clasico'; lsSet('forja-dados', D3.pref); if (es3d()) loadDice3d(); else if (D3.roller) { try { D3.roller.reset(); } catch (_) {} } }
 function loadDice3d() {
   if (D3.p) return D3.p;
   if (D3.st === 'error') return Promise.resolve(false);
@@ -3408,13 +3420,17 @@ function loadDice3d() {
     document.body.appendChild(el);
     D3.mod = mod; D3.el = el; D3.set = registraHielo(mod) ? 'hielo' : null;
     D3.roller = new mod.DiceRoller({ container: el, throwSpeed: 15, throwSpin: 20 });
-    if (D3.set && D3.roller.preloadSets) D3.roller.preloadSets([D3.set]).catch(() => {});
+    if (D3.set) {
+      const sc = D3.roller.scene;
+      if (sc && typeof sc.add === 'function') { const add0 = sc.add.bind(sc); sc.add = (...objs) => { objs.forEach(tiñeHielo); return add0(...objs); }; }
+      if (D3.roller.preloadSets) D3.roller.preloadSets(['hielo', 'hielo-d20']).catch(() => {});
+    }
     D3.st = 'ready';
     return true;
   })().catch(e => {
     D3.st = 'error'; D3.err = (e && e.message) || 'error'; D3.p = null;
     if (D3.el) { D3.el.remove(); D3.el = null; }
-    if (D3.pref === '3d') toast('No se pudieron cargar los dados 3D; uso los clásicos.');
+    if (es3d()) toast('No se pudieron cargar los dados 3D; uso los clásicos.');
     if (play.ch && /^ficha-/.test(location.hash.slice(1))) rerenderPlay();
     return false;
   });
@@ -3441,7 +3457,7 @@ async function animate3d(rec) {
   const cfg = show.map(d => ({
     dice: 'd' + d.s,
     rolled: d.s === 10 ? d.v % 10 : d.s === 100 ? d.v % 100 : d.v,
-    set: d.off || d.neg || !D3.set ? 'classic' : D3.set,
+    set: d.off || d.neg || !D3.set || D3.pref !== 'hielo' ? 'classic' : d.s === 20 ? 'hielo-d20' : 'hielo',
     diceColor: 0xffffff,
     backgroundColor: d.off ? '#3a2a20' : d.neg ? '#2b3a4a' : '#a8231b',
     textColor: d.off ? '#b9a585' : '#f6d98a',
@@ -3451,8 +3467,8 @@ async function animate3d(rec) {
   D3.hideT = setTimeout(() => { try { roller.reset(); } catch (_) {} }, rec.crit ? 4000 : 2600);
 }
 function diceChooser() {
-  const st = D3.pref === '3d' ? (reducedMotion() ? 'tu sistema pide reducir el movimiento: se usan los clásicos' : D3.st === 'loading' ? 'cargando…' : D3.st === 'error' ? 'no disponibles aquí: se usan los clásicos' : '') : '';
-  return `<span class="dice-pick" role="group" aria-label="Tipo de dados"><span class="flabel">Dados</span>${[['clasico', 'Clásicos'], ['3d', '3D']].map(([v, l]) => `<button type="button" class="chip" data-a="p-dados" data-v="${v}" aria-pressed="${D3.pref === v}">${l}</button>`).join('')}${st ? `<small class="muted">${esc(st)}</small>` : ''}</span>`;
+  const st = es3d() ? (reducedMotion() ? 'tu sistema pide reducir el movimiento: se usan los clásicos' : D3.st === 'loading' ? 'cargando…' : D3.st === 'error' ? 'no disponibles aquí: se usan los clásicos' : '') : '';
+  return `<span class="dice-pick" role="group" aria-label="Tipo de dados"><span class="flabel">Dados</span>${[['clasico', 'Clásicos'], ['3d', '3D'], ['hielo', 'Hielo']].map(([v, l]) => `<button type="button" class="chip" data-a="p-dados" data-v="${v}" aria-pressed="${D3.pref === v}">${l}</button>`).join('')}${st ? `<small class="muted">${esc(st)}</small>` : ''}</span>`;
 }
 
 // ---------- dados animados (clásicos) ----------
@@ -4199,7 +4215,7 @@ document.addEventListener('click', ev => {
   const changed = () => { playSaveSoon(); rerenderPlay(); };
   switch (a) {
     case 'cast-go': castGo(t); return;
-    case 'p-dados': setDicePref(t.dataset.v); rerenderPlay(); if (D3.pref === '3d' && D3.p) D3.p.then(() => rerenderPlay()); return;
+    case 'p-dados': setDicePref(t.dataset.v); rerenderPlay(); if (es3d() && D3.p) D3.p.then(() => rerenderPlay()); return;
     case 'p-lvup': if (c.ov && !CL[c.clase]) return; if (!DATOS.comp) { toast('Necesitas conexión para subir de nivel.'); return; } openLvConfirm(1); return;
     case 'p-dummy': return;
     case 'p-lvdown': if (!DATOS.comp) { toast('Necesitas conexión para bajar de nivel.'); return; } openLvConfirm(-1); return;
