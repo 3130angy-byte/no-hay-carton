@@ -3383,16 +3383,16 @@ function registraHielo(mod) {
     const todos = s => Array.from({ length: s }, (_, j) => lado(s, j));
     try { mod.registerDecorArt('borde-hielo', { tri: todos(3), triCorners: todos(3), square: todos(4), pent: todos(5), kite: [lado(3, 1), lado(3, 2)] }); } catch (_) { /* ya estaba registrada */ }
     // el d20 lleva vetas más suaves y contorno más grueso para que sus números, más pequeños, se lean bien
-    const diseno = (id, vetas, contorno) => mod.registerDiceSet({
+    const diseno = (id, vetas, contorno, escala = 1) => mod.registerDiceSet({
       id, name: 'Hielo', family: 'glass',
       body: { color: '#9FD8F0', depthColor: '#1F6E9E', vignette: 0.9, texture: { kind: 'veins', color2: '#F4FCFF', contrast: vetas, scale: 3, perFace: true }, envMapIntensity: 1.6 },
       edge: { metal: 'bronze' }, // marca: el bisel de bronce se tiñe de verde en tiñeHielo
-      numeral: { color: HIELO_NARANJA, style: 'flat', outline: { color: HIELO_BORDE, width: contorno } },
+      numeral: { color: HIELO_NARANJA, style: 'flat', outline: { color: HIELO_BORDE, width: contorno }, scale: escala },
       decor: [{ art: 'borde-hielo', color: HIELO_VERDE, relief: 0 }],
       decals: { d20: { '20': { src: simboloHielo(), scale: 0.62 } } },
       swatch: ['#9FD8F0', HIELO_VERDE, HIELO_NARANJA],
     }, { replace: true });
-    diseno('hielo', 0.55, 0.07); diseno('hielo-d20', 0.3, 0.09);
+    diseno('hielo', 0.55, 0.07); diseno('hielo-d20', 0.3, 0.09); diseno('hielo-d4', 0.4, 0.1, 1.9);
     return true;
   } catch (_) { return false; }
 }
@@ -3457,7 +3457,7 @@ async function animate3d(rec) {
   const cfg = show.map(d => ({
     dice: 'd' + d.s,
     rolled: d.s === 10 ? d.v % 10 : d.s === 100 ? d.v % 100 : d.v,
-    set: d.off || d.neg || !D3.set || D3.pref !== 'hielo' ? 'classic' : d.s === 20 ? 'hielo-d20' : 'hielo',
+    set: d.off || d.neg || !D3.set || D3.pref !== 'hielo' ? 'classic' : d.s === 20 ? 'hielo-d20' : d.s === 4 ? 'hielo-d4' : 'hielo',
     diceColor: 0xffffff,
     backgroundColor: d.off ? '#3a2a20' : d.neg ? '#2b3a4a' : '#a8231b',
     textColor: d.off ? '#b9a585' : '#f6d98a',
