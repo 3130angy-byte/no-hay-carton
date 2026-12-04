@@ -1,4 +1,4 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>No hay cartón</title><meta name="description" content="Creador de fichas de personaje de D&D 2024 en español, con ficha jugable, dados y compendio."><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#140d0b"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="No hay cartón"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="iconos/icono.svg" type="image/svg+xml"><link rel="icon" href="iconos/icono-192.png" sizes="192x192" type="image/png"><link rel="apple-touch-icon" href="iconos/apple-touch-icon.png"><style>:root{color-scheme:dark;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px sans-serif;background:#140d0b}[hidden]:not([hidden=until-found i]){display:none!important}img{max-width:100%}</style><script>window.FORJA_PWA=true;</script></head><body><link rel="stylesheet" href="fuentes/fuentes.css">
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>No hay cartón</title><meta name="description" content="Creador de fichas de personaje de D&D 2024 en español, con ficha jugable, dados y compendio."><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#140d0b"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="No hay cartón"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="iconos/icono.svg" type="image/svg+xml"><link rel="icon" href="iconos/icono-192.png" sizes="192x192" type="image/png"><link rel="apple-touch-icon" href="iconos/apple-touch-icon.png"><style>:root{color-scheme:dark;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px sans-serif;background:#140d0b}[hidden]:not([hidden=until-found i]){display:none!important}img{max-width:100%}</style><script>window.FORJA_PWA=true;</script><script src="nube.js"></script></head><body><link rel="stylesheet" href="fuentes/fuentes.css">
 <style>
 /* Layout: barra superior negra con navegación; debajo, una columna central de trabajo.
    El creador muestra una barra de pasos (como un índice de pergamino) y un pie fijo con Anterior / Siguiente.
@@ -948,7 +948,7 @@ body.vt-full .vt-turno { top: 58px; }
       <a href="#fichas" data-nav="fichas">Mis fichas</a>
       <a href="#compendio" data-nav="compendio">Conjuros y Equipos</a>
       <a href="#bestiario" data-nav="bestiario">Bestiario</a>
-      
+      <a href="#mesa" data-nav="mesa">Mesa online</a>
     </nav>
   </div>
 </header>
@@ -969,6 +969,7 @@ body.vt-full .vt-turno { top: 58px; }
   <p>El símbolo del 20 en los dados 3D es el del Digispirit del Hielo de Digimon Frontier (© Akiyoshi Hongo, Toei Animation), redibujado como homenaje de fans.</p>
   <p>Dados 3D: <a href="https://github.com/richardhealy/open-dice" target="_blank" rel="noopener">open-dice-dnd</a> (licencia MIT), con <a href="https://threejs.org/" target="_blank" rel="noopener">three.js</a> (MIT) y <a href="https://github.com/pmndrs/cannon-es" target="_blank" rel="noopener">cannon-es</a> (MIT); sus números usan la fuente Cinzel (SIL Open Font License 1.1). Van incluidos en la app.</p>
   <p>Importador de PDF: <a href="https://github.com/Hopding/pdf-lib" target="_blank" rel="noopener">pdf-lib</a> (licencia MIT), incluido en la app. Tu PDF se lee en tu navegador y no se envía a ningún sitio.</p>
+  <p>Mesa online: Firebase (Google), con licencia Apache 2.0. Para jugar en la mesa se entra con una cuenta de Google; la app solo guarda su identificador.</p>
   <p>Ficha en PDF: html2canvas y jsPDF (licencia MIT); lector de PDF: PDF.js (Apache 2.0). Licencias completas en <a href="lib/LICENCIAS.txt" target="_blank" rel="noopener">lib/LICENCIAS.txt</a>; fuentes con licencia SIL Open Font License 1.1 (<a href="fuentes/OFL.txt" target="_blank" rel="noopener">fuentes/OFL.txt</a>).</p>
 </footer>
 
@@ -3490,7 +3491,9 @@ function reducedMotion() { return window.matchMedia('(prefers-reduced-motion: re
 function animateDice(rec) {
   if (dice3dWanted()) {
     if (D3.st === 'ready') return animate3d(rec).catch(() => animateClassic(rec));
-    loadDice3d();
+    // la primera tirada espera un poco a que carguen los dados 3D en vez de salir en 2D
+    if (D3.st !== 'error') return Promise.race([loadDice3d(), new Promise(r => setTimeout(() => r(false), 3000))])
+      .then(ok => (ok && D3.st === 'ready' ? animate3d(rec) : animateClassic(rec))).catch(() => animateClassic(rec));
   }
   return animateClassic(rec);
 }
@@ -5210,15 +5213,22 @@ const mesaMapa = s => new Map(s.docs.filter(d => d.exists).map(d => [d.id, clone
 async function mesaInit() {
   if (MESA.st !== 'off') return; MESA.st = 'cargando';
   try {
-    if (!window.claude || typeof window.claude.use !== 'function') { MESA.st = 'sin'; mesaChanged(); return; }
-    const [db, user] = await Promise.all([window.claude.use('db'), window.claude.use('user')]);
+    const N = window.FORJA_NUBE || window.claude;
+    if (!N || typeof N.use !== 'function') { MESA.st = 'sin'; mesaChanged(); return; }
+    if (window.FORJA_NUBE) {
+      let u = null;
+      try { u = await window.FORJA_NUBE.sesion(); } catch (_) { MESA.st = 'offline'; mesaChanged(); return; }
+      if (!u) { MESA.st = 'login'; mesaChanged(); return; }
+    }
+    const [db, user] = await Promise.all([N.use('db'), N.use('user')]);
+    if (typeof dice3dWanted === 'function' && dice3dWanted() && D3.st === 'off') setTimeout(() => loadDice3d(), 1500);
     if (!db || !user) { MESA.st = 'sin'; mesaChanged(); return; }
     MESA.db = db; MESA.user = user;
     MESA.can = await user.can('data.write').catch(() => null);
     MESA.uid = (await user.id().catch(() => null)) || '';
     if (!MESA.uid) { MESA.st = 'sin'; mesaChanged(); return; }
     MESA.st = 'lista';
-    window.claude.use('room').then(r => { MESA.roomApi = r || null; MESA.roomPedido = true; mesaSync(); }).catch(() => { MESA.roomPedido = true; mesaSync(); });
+    N.use('room').then(r => { MESA.roomApi = r || null; MESA.roomPedido = true; mesaSync(); }).catch(() => { MESA.roomPedido = true; mesaSync(); });
     MESA.subs.salas = db.collection('salas').where('abierta', '==', true).onSnapshot(s => { MESA.salas = new Map(s.docs.filter(d => d.exists).map(d => [d.id, d.data()])); mesaChanged(); }, mesaErr);
     MESA.subs.mia = db.doc('salas/' + MESA.uid).onSnapshot(s => { MESA.miSala = mesaDato(s); mesaSync(); mesaChanged(); }, mesaErr);
     MESA.subs.jug = db.doc('jug/' + MESA.uid).onSnapshot(s => { MESA.myJug = mesaDato(s); mesaSync(); mesaChanged(); }, mesaErr);
@@ -5477,8 +5487,8 @@ function mesaItems(u) {
   return out;
 }
 function mesaHistorial(global) {
-  const s = mesaSalaDoc() || {}; const borrado = s.borrado || 0; const out = [];
-  new Set([...MESA.hists.keys(), ...VIVO.docs.keys()]).forEach(u => { if (!global && u !== MESA.uid) return; mesaItems(u).forEach(e => { if (global && (!e.pub || e.t <= borrado)) return; out.push(Object.assign({}, e, { uid: u })); }); });
+  const s = mesaSalaDoc() || {}; const borrado = s.borrado || 0; const desde = s.creada || 0; const out = [];
+  new Set([...MESA.hists.keys(), ...VIVO.docs.keys()]).forEach(u => { if (!global && u !== MESA.uid) return; mesaItems(u).forEach(e => { if (!e || (e.t || 0) < desde) return; if (global && (!e.pub || e.t <= borrado)) return; out.push(Object.assign({}, e, { uid: u })); }); });
   return out.sort((a, b) => b.t - a.t).slice(0, 200);
 }
 function mesaHistHTML(global) {
@@ -5522,6 +5532,9 @@ function mesaMostrarRemota(uid, e) {
 // ----- vistas -----
 function mesaSinAcceso() {
   if (MESA.st === 'cargando' || MESA.st === 'off') return '<p class="notice">Conectando con la mesa…</p>';
+  if (MESA.st === 'login') return `<div class="notice"><b>Entra con tu cuenta de Google para jugar en la mesa.</b> Así tu grupo te reconoce en las salas desde cualquier dispositivo. La app solo usa el identificador de tu cuenta: el nombre que ves en la mesa lo escribes tú.<div class="row" style="margin-top:10px"><button type="button" class="btn primary" data-a="mesa-entrar">Entrar con Google</button></div></div>`;
+  if (MESA.st === 'offline') return `<div class="notice"><b>La mesa online necesita conexión a internet.</b> Sin conexión puedes seguir usando tus fichas, los dados y las descargas.<div class="row" style="margin-top:10px"><button type="button" class="btn primary" data-a="mesa-reintentar">Reintentar</button></div></div>`;
+  if (MESA.st === 'sin' && window.FORJA_NUBE) return '<div class="notice"><b>No se pudo conectar con la mesa.</b> Revisa tu conexión y vuelve a intentarlo.<div class="row" style="margin-top:10px"><button type="button" class="btn primary" data-a="mesa-reintentar">Reintentar</button></div></div>';
   if (MESA.st === 'sin') return `<div class="notice"><b>La mesa online funciona en la página publicada.</b> Ábrela desde claude.ai con tu cuenta: allí se guardan las salas y se comparten los dados.</div>`;
   if (MESA.can === false) return `<div class="notice"><b>Todavía no puedes jugar en la mesa.</b> Pide a quien comparte esta página que te invite por correo como «Editor» (o como «Colaborador» si sois de la misma organización de Claude) y que no use el enlace público.</div>`;
   return '';
@@ -5553,7 +5566,7 @@ function viewMesa() {
     <div class="mesa-cols"><section class="panel"><h3>Tu sala</h3>${tuSala}${mia && !mia.abierta ? '<p class="small muted">Tu sala está cerrada: créala de nuevo para volver a jugar.</p>' : ''}</section>
     <section class="panel"><h3>Salas abiertas</h3>${huerfana}${lista}</section></div>${mesaAyudaCompartir()}</div>`;
 }
-function mesaAyudaCompartir() { return `<p class="small muted">Para que tus amigos entren: invítalos por correo desde el menú Compartir como «Editor» (o «Colaborador» si son de tu misma organización de Claude) y no actives el enlace público. Cada uno usa su propia cuenta y sus propias fichas, y en la mesa solo puede cambiar lo suyo: su sala, su ficha, su historial y su tablero.</p>`; }
+function mesaAyudaCompartir() { if (window.FORJA_NUBE) return `<p class="small muted">Para jugar juntos, cada uno abre la app y entra con su cuenta de Google. Quien crea la sala es el DM; los demás piden unirse con una de sus fichas.${MESA.uid ? ` Has entrado como ${esc(window.FORJA_NUBE.nombre())}. <button type="button" class="linkbtn small" data-a="mesa-salir">Salir de tu cuenta</button>` : ''}</p>`; return `<p class="small muted">Para que tus amigos entren: invítalos por correo desde el menú Compartir como «Editor» (o «Colaborador» si son de tu misma organización de Claude) y no actives el enlace público. Cada uno usa su propia cuenta y sus propias fichas, y en la mesa solo puede cambiar lo suyo: su sala, su ficha, su historial y su tablero.</p>`; }
 function viewMesaDM() {
   if (MESA.st === 'off') mesaInit();
   const no = mesaSinAcceso(); if (no) return `<div class="view mesa">${no}</div>`;
@@ -5586,7 +5599,7 @@ function viewMesaDM() {
       <section class="panel mesa-span2"><h3>Jugadores</h3>${memHTML}</section>
       <section class="panel"><h3>Tus dados</h3>${dados}</section>
       <section class="panel"><div class="row" style="justify-content:space-between"><h3>Historial de la mesa</h3><button type="button" class="btn sm ghost" data-a="mesa-borrar">Borrar historial</button></div>${mesaHistHTML(true)}</section>
-      <section class="panel"><h3>Tu historial</h3><p class="small muted">Incluye tus tiradas secretas.</p>${mesaHistHTML(false)}</section>
+      <section class="panel"><div class="row" style="justify-content:space-between"><h3>Tu historial</h3><button type="button" class="btn sm ghost" data-a="mesa-borrar-mio">Borrar mi historial</button></div><p class="small muted">Incluye tus tiradas secretas.</p>${mesaHistHTML(false)}</section>
     </div></div>`;
 }
 function viewMesaSala() {
@@ -5627,7 +5640,7 @@ function mesaPanelRender() {
   const dm = MESA.rol === 'dm';
   el.hidden = false;
   el.innerHTML = `<div class="row" style="justify-content:space-between"><h3>Historial de la mesa</h3><button type="button" class="btn sm ghost" data-a="mesa-panel">Cerrar</button></div>
-    <div class="chips"><button type="button" class="chip" data-a="mesa-htab" data-v="global" aria-pressed="${MESA.tabHist === 'global'}">De la mesa</button><button type="button" class="chip" data-a="mesa-htab" data-v="mio" aria-pressed="${MESA.tabHist === 'mio'}">${dm ? 'Tuyo (con secretas)' : 'Tuyo'}</button>${dm && MESA.tabHist === 'global' ? '<button type="button" class="btn sm ghost" data-a="mesa-borrar">Borrar historial</button>' : ''}</div>
+    <div class="chips"><button type="button" class="chip" data-a="mesa-htab" data-v="global" aria-pressed="${MESA.tabHist === 'global'}">De la mesa</button><button type="button" class="chip" data-a="mesa-htab" data-v="mio" aria-pressed="${MESA.tabHist === 'mio'}">${dm ? 'Tuyo (con secretas)' : 'Tuyo'}</button>${dm && MESA.tabHist === 'global' ? '<button type="button" class="btn sm ghost" data-a="mesa-borrar">Borrar historial</button>' : ''}${MESA.tabHist === 'mio' ? '<button type="button" class="btn sm ghost" data-a="mesa-borrar-mio">Borrar mi historial</button>' : ''}</div>
     ${mesaHistHTML(MESA.tabHist === 'global')}`;
 }
 
@@ -5658,10 +5671,17 @@ async function mesaAccion(a, t) {
       case 'mesa-quitar': return mesaPregunta('¿Quitar a ' + mesaNombre(t.dataset.u) + ' de la sala? Su ficha deja de aparecer en tu sala y le preguntaremos si quiere guardar en su ficha los cambios de la partida.', 'quitar', t.dataset.u);
       case 'mesa-cerrar': return mesaPregunta('¿Cerrar la sala? Los jugadores ya no podrán entrar ni ver el historial; a cada uno le preguntaremos si quiere guardar en su ficha los cambios de la partida.', 'cerrar');
       case 'mesa-borrar': if (MESA.rol !== 'dm') return; return mesaPregunta('¿Borrar el historial de la mesa? Desaparece para todos los jugadores; los historiales personales se conservan.', 'borrar');
+      case 'mesa-borrar-mio': return mesaPregunta('¿Borrar tu historial? Se borran todas tus tiradas y acciones en esta sala, también las secretas; las que mostraste a todos desaparecen además del historial de la mesa.', 'borrarmio');
       case 'mesa-si': {
         closeModal(true); const u = t.dataset.u;
         if (t.dataset.act === 'quitar') await db.doc('salas/' + me).update({ miembros: { [u]: null }, rechazados: { [u]: Date.now() } });
         else if (t.dataset.act === 'cerrar') { vivoCambia(d => { d.comb = null; d.vtt = null; }); await db.doc('salas/' + me).update({ abierta: false }); location.hash = 'mesa'; }
+        else if (t.dataset.act === 'borrarmio') {
+          MESA.histQ = []; MESA.histMias = []; MESA.hists.set(me, { sala: MESA.salaId, items: [], upd: Date.now() });
+          vivoCambia(d => { d.h = []; });
+          await db.doc('hist/' + me).set({ sala: MESA.salaId, items: [], upd: Date.now() });
+          mesaChanged('hist'); toast('Tu historial quedó vacío.');
+        }
         else if (t.dataset.act === 'borrar') { await db.doc('salas/' + me).update({ borrado: Date.now() }); toast('Historial de la mesa borrado.'); }
         else if (t.dataset.act === 'crear' && MESA.pendCrear) { if (t.dataset.g === '1') await mesaGuardarCambios(); await db.doc('jug/' + me).delete().catch(() => {}); if (play.chMesa === 'jugador') { play.ch = null; play.chMesa = ''; } const pc = MESA.pendCrear; MESA.pendCrear = null; await mesaCrearYa(pc.nombre, pc.dm); }
         return;
@@ -5731,6 +5751,9 @@ document.addEventListener('click', ev => {
   const t = ev.target.closest('[data-a]'); if (!t) return; const a = t.dataset.a;
   if (/^(FORM|INPUT|SELECT|TEXTAREA|LABEL)$/.test(t.tagName)) return; // los formularios y campos siguen su comportamiento normal
   if (a === 'mesa-rest-ok') { mesaDescansoOk(t.dataset.t, t.dataset.u); return; }
+  if (a === 'mesa-entrar') { ev.preventDefault(); window.FORJA_NUBE.entrar().then(ok => { if (ok) { MESA.st = 'off'; mesaInit(); } }).catch(() => toast('No se pudo entrar con Google. Inténtalo otra vez.')); return; }
+  if (a === 'mesa-salir') { ev.preventDefault(); window.FORJA_NUBE.salir().then(() => location.reload()); return; }
+  if (a === 'mesa-reintentar') { ev.preventDefault(); MESA.st = 'off'; mesaInit(); return; }
   if (/^mesa-/.test(a)) { ev.preventDefault(); mesaAccion(a, t); }
 });
 document.addEventListener('submit', ev => { const f = ev.target; if (f && f.dataset && f.dataset.a === 'mesa-crear') { ev.preventDefault(); mesaCrear(f); } });
@@ -8010,7 +8033,7 @@ function render() {
   else if (h === 'fichas') html = viewFichas();
   else if (h.startsWith('ficha-')) { html = viewFicha(h.slice(6)); nav = 'fichas'; }
   else if (h.startsWith('hoja-')) { html = viewHoja(h.slice(5)); nav = 'fichas'; }
-  else if (/^mesa/.test(h)) html = '<div class="view"><section class="intro"><h2>Mesa online</h2><p>La mesa online todavía no está en la app. Mientras tanto, puedes usarla en la página de claude.ai.</p></section></div>';
+  else if (h === 'mesa') html = viewMesa();
   else if (h === 'mesa-dm') { html = viewMesaDM(); nav = 'mesa'; }
   else if (h === 'mesa-sala') { html = viewMesaSala(); nav = 'mesa'; }
   else if (h === 'mesa-tablero') { html = viewTablero(); nav = 'mesa'; }
