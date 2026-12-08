@@ -952,6 +952,12 @@ body.vt-full .vt-turno { top: 58px; }
 .vt-pubw { left: 50%; top: 10px; transform: translateX(-50%); display: flex; gap: 8px; align-items: center; background: rgba(18,11,9,.92); border: 1px solid var(--line-hi); border-radius: 10px; padding: 5px 10px; }
 .vt-pubw small { color: var(--gold-hi); font-size: .78rem; white-space: nowrap; }
 .vt-pubw button[disabled] { opacity: .7; cursor: default; }
+
+.vt-vb { display: inline-flex; align-items: center; gap: 6px; }
+.vt-vb svg { width: 18px; height: 18px; flex: none; }
+.vt-vb[aria-pressed="true"] { box-shadow: inset 0 0 0 1px var(--gold-hi); }
+@media (max-width: 760px) { .vt-vb span { display: none; } .vt-vb { padding: 6px 8px; } }
+body.vt-full .vt-pubw { top: 60px; }
 </style>
 
 <header class="top">
@@ -6736,6 +6742,12 @@ function vtMiLuz(l) { return v5MiAsp({ lz: l }); }
 function vtMiImagen(img, f) { const c = {}; if (img != null) c.img = img; if (f) c.f = f; return v5MiAsp(c); }
 
 // ---------- vista ----------
+// botones principales para ver más tablero: el panel de la derecha y el menú de arriba
+function vtBotonesVista() {
+  const p = !!VTT.panel, f = !!VTT.full;
+  return `<button type="button" class="btn sm gold vt-vb" data-a="vt-panel" aria-pressed="${p}" title="${p ? 'Ocultar el panel de la derecha para ver más tablero' : 'Mostrar el panel de la derecha'}">${vi('panel')}<span>${p ? 'Ocultar panel' : 'Mostrar panel'}</span></button>`
+    + `<button type="button" class="btn sm gold vt-vb" data-a="v5-full" aria-pressed="${f}" title="${f ? 'Volver a mostrar el menú de arriba' : 'Recoger el menú de arriba: tablero a pantalla completa'}">${vi(f ? 'menuab' : 'menuarr')}<span>${f ? 'Salir de pantalla completa' : 'Pantalla completa'}</span></button>`;
+}
 function vtNav(activo) {
   const dm = vtDM(); return `<nav class="vt-nav" aria-label="Partes de la sala"><a href="#${dm ? 'mesa-dm' : 'mesa-sala'}"${activo === 'sala' ? ' aria-current="page"' : ''}>${dm ? 'Sala' : 'Mi ficha'}</a><a href="#mesa-tablero"${activo === 'tablero' ? ' aria-current="page"' : vtPub() ? ' class="hay"' : ''}>Tablero</a></nav>`;
 }
@@ -6743,7 +6755,7 @@ function vtBarra() {
   const E = vtEsc(), dm = vtDM(); const act = vtActiva();
   const est = !E ? '' : dm ? (act === E.id ? '<span class="vt-est on">A la vista de los jugadores</span>' : '<span class="vt-est">Solo la ves tú</span>') : '';
   const como = dm && E && VTT.como ? vtToks(E).find(t => t.id === VTT.como) : null;
-  return `${vtNav('tablero')}<b class="vt-nom">${E ? esc(E.n) : 'Tablero'}</b>${est}${como ? `<span class="vt-est on">Ves lo que ve ${esc(como.n)}</span><button type="button" class="btn sm ghost" data-a="v4-como" data-id="${esc(como.id)}">Volver a verlo todo</button>` : ''}${mesaVivoHTML()}<span class="mesa-sp"></span>${dm && E && act !== E.id ? `<button type="button" class="btn sm primary" data-a="vt-mostrar" data-id="${esc(E.id)}">Mostrar a los jugadores</button>` : ''}<button type="button" class="btn sm" data-a="mesa-panel">Historial de la mesa</button>`;
+  return `${vtNav('tablero')}<b class="vt-nom">${E ? esc(E.n) : 'Tablero'}</b>${est}${como ? `<span class="vt-est on">Ves lo que ve ${esc(como.n)}</span><button type="button" class="btn sm ghost" data-a="v4-como" data-id="${esc(como.id)}">Volver a verlo todo</button>` : ''}${mesaVivoHTML()}<span class="mesa-sp"></span>${dm && E && act !== E.id ? `<button type="button" class="btn sm primary" data-a="vt-mostrar" data-id="${esc(E.id)}">Mostrar a los jugadores</button>` : ''}${vtBotonesVista()}<button type="button" class="btn sm" data-a="mesa-panel">Historial de la mesa</button>`;
 }
 function viewTablero() {
   if (MESA.st === 'off') mesaInit();
@@ -6756,7 +6768,7 @@ function viewTablero() {
       <div class="vt-m" id="vt-m2"></div><canvas id="vt-eti" class="vt-capa" aria-hidden="true"></canvas><svg id="vt-sup" aria-hidden="true"></svg>
       <div class="vt-ui vt-pubw" id="vt-pubw" role="status" hidden></div><p class="vt-msg" id="vt-msg" hidden></p><p class="vt-msg abajo" id="vt-sube" role="status" hidden></p>
       <div class="vt-ui vt-herr" role="toolbar" aria-label="Herramientas"><button type="button" data-a="vt-herr" data-v="mover" title="Mover fichas y desplazar el mapa (V)" aria-label="Mover">${vi('mover')}</button><button type="button" data-a="vt-herr" data-v="regla" title="Medir en metros (R)" aria-label="Medir en metros">${vi('regla')}</button><button type="button" data-a="vt-herr" data-v="area" title="Área de un conjuro (A)" aria-label="Área de un conjuro">${vi('area')}</button><button type="button" data-a="vt-herr" data-v="dib" title="Dibujar (D)" aria-label="Dibujar">${vi('lapiz')}</button><button type="button" data-a="vt-herr" data-v="png" title="Señalar un punto (P)" aria-label="Señalar un punto">${vi('png')}</button>${vtDM() ? `<button type="button" data-a="vt-herr" data-v="niebla" title="Niebla de guerra (N)" aria-label="Niebla de guerra">${vi('niebla')}</button><button type="button" data-a="vt-herr" data-v="muro" title="Paredes y puertas (W)" aria-label="Paredes y puertas">${vi('muro')}</button><button type="button" data-a="vt-herr" data-v="luz" title="Luces y visión (L)" aria-label="Luces y visión">${vi('luz')}</button>` : ''}</div><div class="vt-ui vt-opc" id="vt-opc" hidden></div>
-      <div class="vt-ui vt-zoom"><button type="button" data-a="vt-zoom" data-v="1" title="Acercar (+)" aria-label="Acercar">${vi('mas')}</button><button type="button" data-a="vt-zoom" data-v="-1" title="Alejar (−)" aria-label="Alejar">${vi('menos')}</button><button type="button" data-a="vt-fit" title="Ver todo el mapa (0)" aria-label="Ver todo el mapa">${vi('fit')}</button><button type="button" data-a="vt-panel" title="Panel" aria-label="Mostrar u ocultar el panel">${vi('panel')}</button>${vtDM() ? `<button type="button" data-a="v6-tira" title="Escenarios preparados" aria-label="Escenarios preparados" aria-pressed="false">${vi('escenas')}</button>` : ''}<button type="button" data-a="v5-full" title="Recoger el menú de arriba (tablero a pantalla completa)" aria-label="Recoger el menú de arriba" aria-pressed="false">${vi('menuarr')}</button></div>
+      <div class="vt-ui vt-zoom"><button type="button" data-a="vt-zoom" data-v="1" title="Acercar (+)" aria-label="Acercar">${vi('mas')}</button><button type="button" data-a="vt-zoom" data-v="-1" title="Alejar (−)" aria-label="Alejar">${vi('menos')}</button><button type="button" data-a="vt-fit" title="Ver todo el mapa (0)" aria-label="Ver todo el mapa">${vi('fit')}</button>${vtDM() ? `<button type="button" data-a="v6-tira" title="Escenarios preparados" aria-label="Escenarios preparados" aria-pressed="false">${vi('escenas')}</button>` : ''}</div>
       <div class="vt-ui vt-sel" id="vt-sel" hidden></div><div class="vt-ui vt-tb" id="vt-tb" role="toolbar" aria-label="Opciones de la ficha" hidden></div><div class="vt-ui vt-tbm" id="vt-tbm" hidden></div><button type="button" class="vt-ui vt-rot" id="vt-rot" title="Arrastra para girar la ficha (Q y E; doble clic la endereza)" aria-label="Girar la ficha" hidden>${vi('rot')}</button><input class="vt-ui vt-txt input sm" id="vt-txt" maxlength="60" aria-label="Rótulo de la ficha" hidden><div class="vt-ui vt-mini" id="vt-mini" hidden></div><div class="vt-ui vt-tb vt-ftb" id="vt-ftb" role="toolbar" aria-label="Forma de la niebla" hidden></div><div class="vt-ui vt-tb vt-ftb" id="vt-mtb" role="toolbar" aria-label="Muro elegido" hidden></div><div class="vt-ui vt-tira" id="vt-tira" hidden></div><div class="vt-ui vt-turno" id="vt-turno" hidden></div></div>
       <aside class="vt-panel" id="vt-panel" aria-label="Opciones del tablero"></aside></div></div>`;
 }
@@ -7719,7 +7731,7 @@ function v5Mini(E) {
   const el = document.getElementById('vt-mini'); if (!el) return; let h = '';
   if (VTT.full) {
     const dm = vtDM(), act = vtActiva(); const como = dm && E && VTT.como ? vtToks(E).find(t => t.id === VTT.como) : null;
-    h = `${vtNav('tablero')}${dm && E && act !== E.id ? `<button type="button" class="btn sm primary" data-a="vt-mostrar" data-id="${esc(E.id)}">Mostrar a los jugadores</button>` : ''}${como ? `<button type="button" class="btn sm ghost" data-a="v4-como" data-id="${esc(como.id)}">Volver a verlo todo</button>` : ''}<button type="button" class="btn sm" data-a="mesa-panel">Historial</button><button type="button" class="vt-mb" data-a="v5-full" title="Mostrar el menú de arriba" aria-label="Mostrar el menú de arriba">${vi('menuab')}</button>`;
+    h = `${vtNav('tablero')}${dm && E && act !== E.id ? `<button type="button" class="btn sm primary" data-a="vt-mostrar" data-id="${esc(E.id)}">Mostrar a los jugadores</button>` : ''}${como ? `<button type="button" class="btn sm ghost" data-a="v4-como" data-id="${esc(como.id)}">Volver a verlo todo</button>` : ''}<button type="button" class="btn sm" data-a="mesa-panel">Historial</button>${vtBotonesVista()}`;
   }
   if (el._h !== h) { el._h = h; el.innerHTML = h; } el.hidden = !h;
 }
