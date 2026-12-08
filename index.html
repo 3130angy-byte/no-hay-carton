@@ -1182,11 +1182,13 @@ async function initCloud() {
     const snap = await withTimeout(col.get(), 10000);
     const remote = new Map();
     snap.docs.forEach(d => { if (d.exists) { const b = d.data(); if (b && b.ficha && b.ficha.id) remote.set(b.ficha.id, b.ficha); } });
+    // fichas que se borraron sin conexión: se borran ahora también de la cuenta
+    const quedan = []; for (const id of lsGet('forja-borrar', [])) { remote.delete(id); try { await withTimeout(col.doc(id).delete(), 8000); } catch (_) { quedan.push(id); } } lsSet('forja-borrar', quedan);
     for (const [id, c] of store.chars) {
       const r = remote.get(id);
       if (r ? (c.actualizado || 0) <= (r.actualizado || 0) : c._nube) continue;
       const up = Object.assign({}, c, { _nube: true });
-      await col.doc(id).set({ ficha: up, t: Date.now() });
+      await withTimeout(col.doc(id).set({ ficha: up, t: Date.now() }), 8000);
       remote.set(id, up);
     }
     remote.forEach(c => { c._nube = true; });
@@ -1199,13 +1201,15 @@ async function saveChar(c) {
   c.actualizado = Date.now();
   if (store.mode === 'cuenta') {
     try { c._nube = true; await withTimeout(store.col.doc(c.id).set({ ficha: clone(c), t: c.actualizado }), 8000); }
-    catch (e) { if (e && e.code === 'timeout') { /* sin conexión: se envía al volver */ } else { store.mode = 'local'; c._nube = false; toast('No se pudo guardar en tu cuenta; la ficha quedó guardada en este navegador.'); } }
+    catch (e) { if (e && e.code === 'timeout') { c._nube = false; /* sin conexión: se vuelve a subir al abrir la app con conexión */ } else { store.mode = 'local'; c._nube = false; toast('No se pudo guardar en tu cuenta; la ficha quedó guardada en este navegador.'); } }
   }
   store.chars.set(c.id, clone(c)); saveLocal(); guardaDescripciones();
 }
 async function deleteChar(id) {
-  store.chars.delete(id); saveLocal();
-  if (store.mode === 'cuenta') { try { await withTimeout(store.col.doc(id).delete(), 8000); } catch (_) {} }
+  const c = store.chars.get(id); store.chars.delete(id); saveLocal();
+  const recuerda = () => { const b = lsGet('forja-borrar', []); if (!b.includes(id)) { b.push(id); lsSet('forja-borrar', b.slice(-200)); } };
+  if (store.mode === 'cuenta') { try { await withTimeout(store.col.doc(id).delete(), 8000); } catch (_) { recuerda(); } }
+  else if (c && c._nube) recuerda(); // ficha de la cuenta borrada sin conexión: se borra de la cuenta la próxima vez
 }
 // ---------- pantalla de inicio de la app instalable: entrar con Google o seguir sin cuenta ----------
 // Firebase recuerda la sesión: quien ya entró una vez no vuelve a ver esta pantalla.
@@ -3610,7 +3614,7 @@ function showRoll(rec, o) {
     if (DADOS.remoto) { DADOS.cola.unshift(DADOS.remoto); DADOS.remoto = null; }
     DADOS.propio = true; document.body.classList.add('dados-rodando');
   }
-  clearTimeout(DADOS.seguroT); DADOS.seguroT = setTimeout(() => { dadosLibera(); dadosSigue(0); }, 9000);
+  clearTimeout(DADOS.seguroT); DADOS.seguroT = setTimeout(() => { dadosLibera(); dadosSigue(0); }, 12000);
   if (!rec.t) rec.t = Date.now();
   if (o.remote) rec.who = o.who || '';
   else {
@@ -3808,8 +3812,9 @@ function retratoCab(c, P) {
   return `<button type="button" class="p-retrato${retratoOk(c.retrato) ? ' con' : ''}" data-a="p-retrato" title="${retratoOk(c.retrato) ? 'Cambiar la imagen' : 'Poner una imagen de tu personaje'}" aria-label="${retratoOk(c.retrato) ? 'Cambiar la imagen' : 'Poner una imagen de tu personaje'}">${img}<span class="p-retrato-ed" aria-hidden="true">✎</span></button>`;
 }
 const RECORTE = { img: null, x: 0, y: 0, s: 0, W: 0, H: 0, arr: null };
+function retratoSuelta() { const im = RECORTE.img; if (im && /^blob:/.test(im.src)) URL.revokeObjectURL(im.src); RECORTE.img = null; }
 function retratoAbre() {
-  const c = play.ch; if (!c || play.ctx) return; RECORTE.img = null;
+  const c = play.ch; if (!c || play.ctx) return; retratoSuelta();
   openModal(`<button type="button" class="btn sm ghost modal-close" data-a="cerrar">Cerrar ✕</button><h2>Imagen de ${esc(c.nombre || 'tu personaje')}</h2>
     <p class="small muted">Elige una imagen y mueve el recuadro hasta la parte que quieres ver en la ficha. Cambia su tamaño con la barra o arrastrando la esquina.</p>
     <label class="btn gold sm rec-file">Elegir imagen<input type="file" accept="image/*" data-a="rec-file" hidden></label>
@@ -3821,7 +3826,7 @@ function retratoAbre() {
 function retratoCarga(file) {
   if (!file || !/^image\//.test(file.type)) { toast('Ese archivo no es una imagen.'); return; }
   if (file.size > 25 * 1024 * 1024) { toast('La imagen es demasiado grande (máximo 25 MB).'); return; }
-  const url = URL.createObjectURL(file); const im = new Image();
+  retratoSuelta(); const url = URL.createObjectURL(file); const im = new Image();
   im.onload = () => {
     RECORTE.img = im; const zona = document.getElementById('rec-zona'); if (!zona) return; zona.hidden = false;
     const el = document.getElementById('rec-img'); el.src = url;
@@ -5626,9 +5631,11 @@ function mesaItems(u) {
   [h && h.sala === MESA.salaId ? h.items : null, v && v.sala === MESA.salaId ? v.h : null].forEach(l => (l || []).forEach(e => { if (!e || (e.id && ids.has(e.id))) return; if (e.id) ids.add(e.id); out.push(e); }));
   return out;
 }
+// cuándo borré mi historial en esta sala (se recuerda en este dispositivo)
+function mesaMiBorrado() { const k = 'forja-mibor-' + MESA.uid + '-' + MESA.salaId; if (MESA.miBorK !== k) { MESA.miBorK = k; MESA.miBorrado = +lsGet(k, 0) || 0; } return MESA.miBorrado || 0; }
 function mesaHistorial(global) {
   const s = mesaSalaDoc() || {}; const borrado = s.borrado || 0; const desde = s.creada || 0; const out = [];
-  new Set([...MESA.hists.keys(), ...VIVO.docs.keys()]).forEach(u => { mesaItems(u).forEach(e => { if (!e || (e.t || 0) < desde) return; if (!global && u !== MESA.uid && !(e.para === MESA.uid && e.t > (MESA.miBorrado || 0))) return; if (global && (!e.pub || e.t <= borrado)) return; out.push(Object.assign({}, e, { uid: u })); }); });
+  new Set([...MESA.hists.keys(), ...VIVO.docs.keys()]).forEach(u => { mesaItems(u).forEach(e => { if (!e || (e.t || 0) < desde) return; if (!global && u !== MESA.uid && !(e.para === MESA.uid && e.t > mesaMiBorrado())) return; if (global && (!e.pub || e.t <= borrado)) return; out.push(Object.assign({}, e, { uid: u })); }); });
   return out.sort((a, b) => b.t - a.t).slice(0, 200);
 }
 function mesaHistHTML(global) {
@@ -5819,7 +5826,7 @@ async function mesaAccion(a, t) {
         else if (t.dataset.act === 'cerrar') { vivoCambia(d => { d.comb = null; d.vtt = null; }); await db.doc('salas/' + me).update({ abierta: false }); location.hash = 'mesa'; }
         else if (t.dataset.act === 'admincerrar' && mesaEsAdmin() && u && u !== me) { await db.doc('salas/' + u).update({ abierta: false }); toast('Sala cerrada.'); }
         else if (t.dataset.act === 'borrarmio') {
-          MESA.histQ = []; MESA.histMias = []; MESA.miBorrado = Date.now(); MESA.hists.set(me, { sala: MESA.salaId, items: [], upd: Date.now() });
+          MESA.histQ = []; MESA.histMias = []; mesaMiBorrado(); MESA.miBorrado = Date.now(); lsSet(MESA.miBorK, MESA.miBorrado); MESA.hists.set(me, { sala: MESA.salaId, items: [], upd: Date.now() });
           vivoCambia(d => { d.h = []; });
           await db.doc('hist/' + me).set({ sala: MESA.salaId, items: [], upd: Date.now() });
           mesaChanged('hist'); toast('Tu historial quedó vacío.');
@@ -6298,8 +6305,9 @@ function combBajaBestiario() {
   const listo = () => { const el = document.getElementById('comb-best'); if (!el) return; const sel = document.querySelector('[data-a="comb-vd"]');
     if (sel && DATOS.best) sel.innerHTML = '<option value="">Cualquier VD</option>' + BVDS.filter(v => v !== '').map(v => `<option value="${v}">VD ${v} o menos</option>`).join('');
     combListaEnem(); };
-  const espera = () => { if (DATOS.cargando === 'best') { setTimeout(espera, 400); return; } listo(); };
-  if (DATOS.cargando) espera(); else cargaDatos('best').then(listo, listo);
+  // si se está descargando otra cosa (p. ej. el compendio al abrir la app), espera y luego baja el bestiario
+  const espera = () => { if (DATOS.cargando) { setTimeout(espera, 400); return; } if (DATOS.best) listo(); else cargaDatos('best').then(listo, listo); };
+  espera();
 }
 function combNuevoHTML(n) {
   return `<div class="cb-r cb-nuevo"><div class="cb-p"><span class="lv k">+</span><b>Crear monstruo</b><small>Solo nombre y puntos de golpe</small></div><span class="row" style="gap:6px;flex-wrap:nowrap;align-items:center"><input class="input" style="width:13em;min-width:0" data-a="comb-nn" placeholder="Nombre" aria-label="Nombre del monstruo" maxlength="60" value="${esc(n || '')}"><input class="input" type="number" min="1" max="9999" data-a="comb-npg" placeholder="PG" aria-label="Puntos de golpe" style="width:6em"><button type="button" class="btn sm primary" data-a="comb-crear">Añadir</button></span></div>`;
@@ -6397,6 +6405,11 @@ document.addEventListener('change', ev => {
   else if (a === 'comb-pgset' && combEsDM()) combPG(t.dataset.k, +t.value);
 });
 document.addEventListener('keydown', ev => { const t = ev.target; if (ev.key === 'Enter' && t.dataset && t.dataset.a === 'comb-pgset') t.blur(); });
+// «Crear monstruo»: Enter en el nombre pasa a los PG; Enter en los PG lo añade
+document.addEventListener('keydown', ev => {
+  const t = ev.target; if (ev.key !== 'Enter' || !t.dataset || !/^comb-n(n|pg)$/.test(t.dataset.a || '')) return; ev.preventDefault();
+  const np = document.querySelector('[data-a="comb-npg"]'); if (t.dataset.a === 'comb-nn' && np && !np.value) { np.focus(); return; } combCrear();
+});
 document.addEventListener('focusout', ev => { const d = document.getElementById('comb-dock'); if (COMB.pend && d && d.contains(ev.target)) setTimeout(() => combRender(), 0); });
 // Arrastrar los recuadros (solo el DM): desde el asa en pantallas táctiles, desde todo el recuadro con ratón.
 document.addEventListener('pointerdown', ev => {
@@ -6670,6 +6683,8 @@ const vtLibRef = (id, m) => MESA.uid + '/' + id + '/' + (m.nt || 1);
 // Lo que cambia el DM queda pendiente (y como borrador en este dispositivo) hasta que pulsa «Publicar tablero»:
 // entonces se escribe una sola vez el estado final de cada escena, sin contar lo que borró o rehízo por el camino.
 VTT.pend = new Set(); VTT.pendPub = false; VTT.tBorr = new Map();
+// lo que movieron los jugadores: se guarda con la próxima publicación, pero no pide publicar
+VTT.pendJ = new Set();
 const vtBorrKey = id => 'forja-vtb-' + MESA.uid + '-' + id;
 function vtSerial(E) { const d = vivoLimpio(E); delete d.id; Object.values(d.tk || {}).forEach(t => { delete t.id; }); return d; }
 function vtBorrador(id, ya) {
@@ -6694,19 +6709,20 @@ function vtBotonPub() {
     : `<button type="button" class="btn ghost sm" disabled>Tablero publicado</button>`;
   if (el._h !== h) { el._h = h; el.innerHTML = h; } el.hidden = false;
 }
-async function vtPublicarTodo() {
-  if (!vtDM()) return; const ids = [...VTT.pend]; const act = vtActiva(); const pub = VTT.pendPub || ids.includes(act);
-  VTT.pend.clear(); VTT.pendPub = false; vtBotonPub();
-  for (const id of ids) { await vtGuarda(id); if (!VTT.pend.has(id)) vtBorradorFuera(id); }
+// una publicación a la vez; «mostrar» = escena que pasa a ser la que ven los jugadores
+function vtPublicarTodo(mostrar) { const p = (VTT.pubQ || Promise.resolve()).then(() => vtPublicarYa(mostrar)); VTT.pubQ = p.catch(() => {}); return p; }
+async function vtPublicarYa(mostrar) {
+  if (!vtDM()) return; const ids = [...new Set([...VTT.pend, ...VTT.pendJ])]; const act = mostrar || vtActiva(); const pub = !!mostrar || VTT.pendPub || ids.includes(act);
+  VTT.pend.clear(); VTT.pendJ.clear(); VTT.pendPub = false; vtBotonPub();
+  for (const id of ids) { await vtGuarda(id); if (!VTT.pend.has(id) && !VTT.pendJ.has(id)) vtBorradorFuera(id); }
   if (pub && act && VTT.esc.get(act)) vtPublica(act);
-  vtBotonPub(); toast(VTT.pend.size ? 'Parte del tablero no se pudo publicar: vuelve a intentarlo.' : pub ? 'Tablero publicado: los jugadores ya ven los cambios.' : 'Escenas guardadas.');
+  vtBotonPub(); if (VTT.pend.size) toast('Parte del tablero no se pudo publicar: vuelve a intentarlo.'); else if (!mostrar) toast(pub ? 'Tablero publicado: los jugadores ya ven los cambios.' : 'Escenas guardadas.');
 }
 async function vtGuarda(id) {
   clearTimeout(VTT.tSave.get(id)); VTT.tSave.delete(id); const E = VTT.esc && VTT.esc.get(id); if (!E || !MESA.db) return;
   if (VTT.guardando === id) { vtGuardaPronto(id, 600); return; } VTT.guardando = id; const d = vivoLimpio(E); delete d.id; Object.values(d.tk).forEach(t => { delete t.id; });
   try { await vtIntento(() => MESA.db.doc(vtPriv('esc/' + id)).set(d)); } catch (e) { toast('No se pudo guardar la escena. ' + (((e && e.code) === 'quota_exceeded') ? vtErr(e) : 'Pulsa otra vez «Publicar tablero».')); vtGuardaPronto(id); } finally { VTT.guardando = ''; }
 }
-function vtGuardaTodo() { [...VTT.tSave.keys()].forEach(vtGuarda); }
 function vtEspejo(E) {
   const tk = {}; Object.values(E.tk).forEach(t => { if (t.h || (t.k !== 'j' && vtTapado(E, t.x, t.y))) return; const o = { x: Math.round(t.x * 10) / 10, y: Math.round(t.y * 10) / 10, z: t.z, k: t.k, s: t.s }; ['n', 'img', 'c', 'u'].forEach(k => { if (t[k]) o[k] = t[k]; }); if (t.est && t.est.length) o.est = t.est; if (t.lz) o.lz = t.lz; if (t.f === 'l') o.f = 'l'; if (t.r) o.r = t.r; if (t.fx) o.fx = 1; if (t.iz) o.iz = t.iz; const b = t.m && BESTID.get(t.m); if (b) o.ic = bGrupo(b); if (!t.nv) { o.nv = false; delete o.n; } tk[t.id] = o; });
   return { e: E.id, n: E.n, map: E.map, w: E.w, h: E.h, bg: E.bg, g: E.g, tk, del: E.del, pm: E.pm, pt: E.pt, fog: E.fog, ar: E.ar, dib: E.dib, mu: E.mu, lz: E.lz, vi: E.vi, sf: E.sf, upd: E.upd };
@@ -6721,7 +6737,7 @@ function vtCambia(fn) {
 function vtConsolida() {
   if (!vtDM() || !VTT.esc) return; const E = VTT.esc.get(vtActiva()); if (!E) return; let n = 0;
   vtToks(E).forEach(t => { const k = E.tk[t.id]; if (!k) { if (t.k === 'j') { E.tk[t.id] = vtLeeT(t.id, t); n++; } } else if (t.z > k.z) { k.x = t.x; k.y = t.y; k.z = t.z; n++; } });
-  if (n) { E.upd = vtZ(E.upd); vtGuardaPronto(E.id, 4000); vtPublicaPronto(E.id, 8000); }
+  if (n) { E.upd = vtZ(E.upd); VTT.pendJ.add(E.id); vtBorrador(E.id); }
 }
 function vtCambio() { v3Recibe(); vtConsolida(); if (!vtDM()) { const p = vtPub(); if (p && p.map && vtRuta()) vtImg(p.map, true); vtVistoMapa(); vtMiAspecto(); v5Adopta(); const id = p ? p.id : ''; if (VTT.avis !== undefined && VTT.avis !== id && id && !vtRuta()) toast('El DM muestra «' + p.n + '». Ábrelo en «Tablero».'); VTT.avis = id; }
   document.querySelectorAll('.vt-nav a[href="#mesa-tablero"]').forEach(x => x.classList.toggle('hay', !!vtPub() && !vtRuta())); if (vtRuta()) vtPinta(); }
@@ -6778,7 +6794,7 @@ function vtMonta() {
   tab.addEventListener('pointerdown', vtDown); tab.addEventListener('pointermove', vtMove); tab.addEventListener('pointerup', vtUp); tab.addEventListener('pointercancel', vtUp); tab.addEventListener('wheel', vtWheel, { passive: false }); V3.listo = false; v3Recibe(); tab.addEventListener('contextmenu', e => e.preventDefault());
   if (vtDM()) vtCarga(); vtCargaLib(); vtCfg(); v5Monta(); v6Monta(); v7Monta(); const p = vtPub(); if (p && p.map) vtImg(p.map, true); vtPinta(true);
 }
-function vtDesmonta() { if (!document.body.classList.contains('vt-on')) return; document.body.classList.remove('vt-on', 'vt-cambia', 'vt-full'); if (VTT.ro) { VTT.ro.disconnect(); VTT.ro = null; } VTT.el = null; VTT.drag = null; vtGuardaTodo(); if (VTT.tPub) vtPublica(VTT.tPub.id); }
+function vtDesmonta() { if (!document.body.classList.contains('vt-on')) return; document.body.classList.remove('vt-on', 'vt-cambia', 'vt-full'); if (VTT.ro) { VTT.ro.disconnect(); VTT.ro = null; } VTT.el = null; VTT.drag = null; [...VTT.pend, ...VTT.pendJ].forEach(id => vtBorrador(id, true)); }
 function vtAlto() { const c = document.getElementById('vt-cuerpo'); if (!c) return; if (document.body.classList.contains('vt-full')) { c.style.setProperty('--vt-h', window.innerHeight + 'px'); return; } const t = c.getBoundingClientRect().top + window.scrollY; c.style.setProperty('--vt-h', Math.max(380, window.innerHeight - t - 12) + 'px'); }
 function vtPinta(todo) { vtBotonPub();
   if (!VTT.el || !vtRuta()) return; const E = vtEsc(), dm = vtDM();
@@ -6970,7 +6986,7 @@ async function vtCrear(f) {
 // Desplazamiento inicial: los hexágonos arrancan con uno entero en la esquina.
 function vtG0(g) { const s = g.c / Math.sqrt(3); return Object.assign({ ox: g.t === 'hf' ? s : g.t === 'hp' ? g.c / 2 : 0, oy: g.t === 'hf' ? g.c / 2 : g.t === 'hp' ? s : 0 }, g); }
 function vtMostrar(id) {
-  const E = VTT.esc && VTT.esc.get(id); if (!E) return; VTT.vista = id; E.upd = vtZ(E.upd); VTT.pend.add(id); vtConsolida(); vtPublicarTodo().then(() => vtPublica(id)); mesaLog({ k: 'escena', txt: 'Muestra la escena «' + E.n + '»', quien: mesaNombre(MESA.uid) }); toast('Los jugadores ya ven «' + E.n + '».'); vtPinta(true);
+  const E = VTT.esc && VTT.esc.get(id); if (!E) return; VTT.vista = id; E.upd = vtZ(E.upd); VTT.pend.add(id); vtConsolida(); vtPublicarTodo(id); mesaLog({ k: 'escena', txt: 'Muestra la escena «' + E.n + '»', quien: mesaNombre(MESA.uid) }); toast('Los jugadores ya ven «' + E.n + '».'); vtPinta(true);
 }
 function vtPregunta(txt, act, id) { openModal(`<h2>¿Seguro?</h2><p>${txt}</p><div class="row"><button type="button" class="btn primary" data-a="vt-si" data-act="${act}" data-id="${esc(id || '')}">Sí</button><button type="button" class="btn ghost" data-a="cerrar">No</button></div>`); }
 function vtPide(tit, val, act, id, extra) { openModal(`<h2>${tit}</h2><form data-a="vt-pide" data-act="${act}" data-id="${esc(id || '')}" class="vt-form"><label class="field"><span>${extra || 'Nombre'}</span><input class="input" name="v" maxlength="60" value="${esc(val)}" required></label><div class="row"><button type="submit" class="btn primary">Aceptar</button><button type="button" class="btn ghost" data-a="cerrar">Cancelar</button></div></form>`); const i = document.querySelector('[data-a="vt-pide"] input'); if (i) { i.focus(); i.select(); } }
@@ -6986,7 +7002,7 @@ function vtUsaImg(id, t) {
 // Borra del almacén un mapa que ya no usa ninguna escena.
 async function vtMapaSuelto(ref) { if (!ref || !ref.startsWith(MESA.uid + '/') || [...VTT.esc.values()].some(x => x.map === ref)) return; try { await vtEspera(4000); await vtBorraImg(ref.split('/')[1]); } catch (_) {} }
 async function vtBorraOk(id) {
-  const E = VTT.esc.get(id); if (!E) return; if (vtActiva() === id) vivoCambia(d => { d.vtt = null; }); clearTimeout(VTT.tSave.get(id)); VTT.tSave.delete(id); VTT.pend.delete(id); vtBorradorFuera(id); VTT.esc.delete(id); vtBotonPub(); if (VTT.vista === id) VTT.vista = ([...VTT.esc.values()].sort((a, b) => b.at - a.at)[0] || { id: '' }).id; vtPinta(true);
+  const E = VTT.esc.get(id); if (!E) return; if (vtActiva() === id) vivoCambia(d => { d.vtt = null; }); clearTimeout(VTT.tSave.get(id)); VTT.tSave.delete(id); VTT.pend.delete(id); VTT.pendJ.delete(id); vtBorradorFuera(id); VTT.esc.delete(id); vtBotonPub(); if (VTT.vista === id) VTT.vista = ([...VTT.esc.values()].sort((a, b) => b.at - a.at)[0] || { id: '' }).id; vtPinta(true);
   try { await vtIntento(() => MESA.db.doc(vtPriv('esc/' + id)).delete()); vtMapaSuelto(E.map); } catch (_) { toast('No se pudo borrar del todo. Vuelve a intentarlo.'); }
 }
 document.addEventListener('click', async ev => {
@@ -7145,8 +7161,8 @@ document.addEventListener('keydown', e => {
 document.addEventListener('keyup', e => { if (e.key === ' ') VTT.espacio = false; });
 window.addEventListener('resize', () => { if (VTT.el) { vtAlto(); vtPideGrid(); } });
 // al salir o pasar a otra app, el borrador se escribe ya en este dispositivo (sin gastar escrituras)
-window.addEventListener('pagehide', () => { [...VTT.pend].forEach(id => vtBorrador(id, true)); });
-document.addEventListener('visibilitychange', () => { if (document.hidden) [...VTT.pend].forEach(id => vtBorrador(id, true)); });
+window.addEventListener('pagehide', () => { [...VTT.pend, ...VTT.pendJ].forEach(id => vtBorrador(id, true)); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) [...VTT.pend, ...VTT.pendJ].forEach(id => vtBorrador(id, true)); });
 
 // ======================================================================
 // TABLERO, FASE 3: niebla de guerra, áreas de conjuros en metros, dibujos y señales.
