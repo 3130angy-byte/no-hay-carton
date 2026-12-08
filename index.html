@@ -780,7 +780,7 @@ button.cc-nom { background: none; border: 0; padding: 0; color: var(--fg); text-
 .ini-lock .play .p-stat.hexa .rb { font-size: 1.5rem; border-color: var(--gold-hi); background: var(--red); color: #fff; }
 @keyframes inibrilla { from { box-shadow: 0 0 0 2px var(--gold), 0 0 12px rgba(242,199,92,.35); } to { box-shadow: 0 0 0 4px var(--gold-hi), 0 0 34px rgba(242,199,92,.9); } }
 .ini-aviso { display: grid; gap: 2px; justify-items: center; text-align: center; border: 1px solid var(--gold); border-radius: 10px; padding: 12px; background: linear-gradient(90deg, rgba(168,35,27,.5), rgba(168,35,27,.2)); } .ini-aviso b { font-family: var(--font-head); font-size: 1.25rem; color: var(--gold-hi); }
-#ini-modal { z-index: 79; } .ini-in { justify-items: center; text-align: center; max-width: 460px; } .ini-in h2 { color: var(--gold-hi); } .ini-btn { font-size: 1.15rem; padding: 14px 22px; }
+#ini-modal { z-index: 79; } #inicio-cuenta { z-index: 95; } .inicio-in { gap: 10px; } .inicio-logo { display: block; width: 64px; height: 64px; margin: 0 auto; color: var(--gold-hi); } .inicio-logo svg { width: 100%; height: 100%; } .inicio-btns { display: grid; gap: 10px; justify-items: center; margin: 6px 0; } .ini-in { justify-items: center; text-align: center; max-width: 460px; } .ini-in h2 { color: var(--gold-hi); } .ini-btn { font-size: 1.15rem; padding: 14px 22px; }
 @media (prefers-reduced-motion: reduce) { .ini-lock .play .p-stat.hexa { animation: none; box-shadow: 0 0 0 4px var(--gold-hi); } }
 
 .mesa-vivo{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--muted);white-space:nowrap}.mesa-vivo i{width:8px;height:8px;border-radius:50%;background:#8a8172;box-shadow:0 0 0 2px rgba(0,0,0,.25)}.mesa-vivo.on i{background:#6fcf6a;box-shadow:0 0 6px #6fcf6a}.mesa-vivo.con i{background:#e0b84a}.mesa-vivo.off i,.mesa-vivo.no i{background:#c9553e}
@@ -969,7 +969,7 @@ body.vt-full .vt-turno { top: 58px; }
   <p>El símbolo del 20 en los dados 3D es el del Digispirit del Hielo de Digimon Frontier (© Akiyoshi Hongo, Toei Animation), redibujado como homenaje de fans.</p>
   <p>Dados 3D: <a href="https://github.com/richardhealy/open-dice" target="_blank" rel="noopener">open-dice-dnd</a> (licencia MIT), con <a href="https://threejs.org/" target="_blank" rel="noopener">three.js</a> (MIT) y <a href="https://github.com/pmndrs/cannon-es" target="_blank" rel="noopener">cannon-es</a> (MIT); sus números usan la fuente Cinzel (SIL Open Font License 1.1). Van incluidos en la app.</p>
   <p>Importador de PDF: <a href="https://github.com/Hopding/pdf-lib" target="_blank" rel="noopener">pdf-lib</a> (licencia MIT), incluido en la app. Tu PDF se lee en tu navegador y no se envía a ningún sitio.</p>
-  <p>Mesa online: Firebase (Google), con licencia Apache 2.0. Para jugar en la mesa se entra con una cuenta de Google; la app solo guarda su identificador.</p>
+  <p>Mesa online: Firebase (Google), con licencia Apache 2.0. Quien entra con su cuenta de Google guarda ahí sus fichas y puede jugar en la mesa; la app solo usa el identificador y el nombre de la cuenta.</p>
   <p>Ficha en PDF: html2canvas y jsPDF (licencia MIT); lector de PDF: PDF.js (Apache 2.0). Licencias completas en <a href="lib/LICENCIAS.txt" target="_blank" rel="noopener">lib/LICENCIAS.txt</a>; fuentes con licencia SIL Open Font License 1.1 (<a href="fuentes/OFL.txt" target="_blank" rel="noopener">fuentes/OFL.txt</a>).</p>
 </footer>
 
@@ -1144,8 +1144,9 @@ const saveLocal = () => lsSet(LKEY, [...store.chars.values()]);
 function withTimeout(p, ms) { return Promise.race([p, new Promise((_, rej) => setTimeout(() => rej({ code: 'timeout' }), ms))]); }
 async function initCloud() {
   try {
-    if (!window.claude || typeof window.claude.use !== 'function') return;
-    const [db, user] = await Promise.all([window.claude.use('db'), window.claude.use('user')]);
+    const N = window.FORJA_NUBE || window.claude;
+    if (!N || typeof N.use !== 'function') return;
+    const [db, user] = await Promise.all([N.use('db'), N.use('user')]);
     if (!db || !user) return;
     const can = await user.can('data.write').catch(() => null);
     if (can === false) return;
@@ -1156,28 +1157,62 @@ async function initCloud() {
     const remote = new Map();
     snap.docs.forEach(d => { if (d.exists) { const b = d.data(); if (b && b.ficha && b.ficha.id) remote.set(b.ficha.id, b.ficha); } });
     for (const [id, c] of store.chars) {
-      if (remote.has(id) || c._nube) continue;
+      const r = remote.get(id);
+      if (r ? (c.actualizado || 0) <= (r.actualizado || 0) : c._nube) continue;
       const up = Object.assign({}, c, { _nube: true });
       await col.doc(id).set({ ficha: up, t: Date.now() });
       remote.set(id, up);
     }
     remote.forEach(c => { c._nube = true; });
     store.col = col; store.mode = 'cuenta'; store.chars = remote; saveLocal();
+    if (window.FORJA_NUBE) lsSet('forja-cuenta', uid);
     const r = currentRoute(); if (r === 'inicio' || r === 'fichas' || r.startsWith('ficha-')) render();
   } catch (_) { /* seguimos en este navegador */ }
 }
 async function saveChar(c) {
   c.actualizado = Date.now();
   if (store.mode === 'cuenta') {
-    try { c._nube = true; await store.col.doc(c.id).set({ ficha: clone(c), t: c.actualizado }); }
-    catch (_) { store.mode = 'local'; c._nube = false; toast('No se pudo guardar en tu cuenta; la ficha quedó guardada en este navegador.'); }
+    try { c._nube = true; await withTimeout(store.col.doc(c.id).set({ ficha: clone(c), t: c.actualizado }), 8000); }
+    catch (e) { if (e && e.code === 'timeout') { /* sin conexión: se envía al volver */ } else { store.mode = 'local'; c._nube = false; toast('No se pudo guardar en tu cuenta; la ficha quedó guardada en este navegador.'); } }
   }
   store.chars.set(c.id, clone(c)); saveLocal(); guardaDescripciones();
 }
 async function deleteChar(id) {
   store.chars.delete(id); saveLocal();
-  if (store.mode === 'cuenta') { try { await store.col.doc(id).delete(); } catch (_) {} }
+  if (store.mode === 'cuenta') { try { await withTimeout(store.col.doc(id).delete(), 8000); } catch (_) {} }
 }
+// ---------- pantalla de inicio de la app instalable: entrar con Google o seguir sin cuenta ----------
+// Firebase recuerda la sesión: quien ya entró una vez no vuelve a ver esta pantalla.
+function inicioCuenta() {
+  if (!PWA || !window.FORJA_NUBE || lsGet('forja-cuenta', '') || lsGet('forja-sin-cuenta', false) || !navigator.onLine) return;
+  const m = document.createElement('div'); m.id = 'inicio-cuenta'; m.className = 'modal'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-label', 'Bienvenida');
+  const caja = cuerpo => `<div class="modal-in ini-in inicio-in"><span class="inicio-logo">${ICON.logo}</span><h2>No hay cartón</h2>${cuerpo}</div>`;
+  m.innerHTML = caja('<p class="muted">Cargando tu cuenta…</p>'); document.body.appendChild(m);
+  const cierra = () => m.remove();
+  withTimeout(window.FORJA_NUBE.sesion(), 10000).then(u => {
+    if (u) { cierra(); return; }
+    m.innerHTML = caja(`<p>Entra con tu cuenta de Google para guardar tus fichas en tu cuenta y jugar en la Mesa online desde cualquier dispositivo.</p>
+      <div class="inicio-btns"><button type="button" class="btn primary ini-btn" data-a="cuenta-entrar">Entrar con Google</button><button type="button" class="btn ghost" data-a="cuenta-sin">Seguir sin cuenta</button></div>
+      <p class="small muted">Sin cuenta, tus fichas se guardan solo en este dispositivo. Puedes entrar más tarde desde «Mis fichas» o la Mesa online. La app solo usa el identificador de tu cuenta y tu nombre.</p>`);
+    const b = m.querySelector('button'); if (b) b.focus();
+  }, cierra);
+}
+function cuentaEntrar() {
+  window.FORJA_NUBE.entrar().then(ok => { if (ok) { lsSet('forja-sin-cuenta', false); location.reload(); } })
+    .catch(() => toast('No se pudo entrar con Google. Inténtalo otra vez.'));
+}
+function cuentaSalir() {
+  // las fichas de la cuenta no se quedan en el dispositivo: siguen a salvo en la cuenta
+  lsSet(LKEY, [...store.chars.values()].filter(c => !c._nube)); localStorage.removeItem('forja-cuenta');
+  window.FORJA_NUBE.salir().then(() => location.reload(), () => location.reload());
+}
+document.addEventListener('click', ev => {
+  const t = ev.target.closest('[data-a^="cuenta-"]'); if (!t || !window.FORJA_NUBE) return; const a = t.dataset.a; ev.preventDefault();
+  if (a === 'cuenta-entrar') cuentaEntrar();
+  else if (a === 'cuenta-sin') { lsSet('forja-sin-cuenta', true); const m = document.getElementById('inicio-cuenta'); if (m) m.remove(); }
+  else if (a === 'cuenta-salir') { openModal(`<h2>¿Salir de tu cuenta?</h2><p>Tus fichas siguen guardadas en tu cuenta, pero dejan de verse en este dispositivo hasta que vuelvas a entrar.</p><div class="row"><button type="button" class="btn primary" data-a="cuenta-salir-ya">Sí, salir</button><button type="button" class="btn ghost" data-a="cerrar">No</button></div>`); }
+  else if (a === 'cuenta-salir-ya') { closeModal(true); cuentaSalir(); }
+});
 // La capacidad de descargas puede tardar en responder o faltar en esta vista: solo se recuerda cuando sí está,
 // para que un «no» de un momento no bloquee las descargas de toda la sesión.
 let downloadsCap = null;
@@ -1929,6 +1964,9 @@ function oscurosBlock(path, sel, quitar, no) {
 function setNav(v) { document.querySelectorAll('[data-nav]').forEach(a => { if (a.dataset.nav === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }); }
 function setFoot(html) { const f = $('#footbar'); if (html) { $('#footbar-in').innerHTML = html; f.hidden = false; } else { f.hidden = true; $('#footbar-in').innerHTML = ''; } }
 function storeNote() {
+  if (window.FORJA_NUBE) return store.mode === 'cuenta'
+    ? `<p class="notice"><b>Guardado en tu cuenta de Google.</b> Tus fichas aparecen en cualquier dispositivo donde abras la app con ${esc(window.FORJA_NUBE.nombre() || 'tu cuenta')}; sin conexión sigues usando la copia de este dispositivo. <button type="button" class="linkbtn" data-a="cuenta-salir">Salir de tu cuenta</button></p>`
+    : `<p class="notice"><b>Guardado solo en este dispositivo.</b> Entra con tu cuenta de Google para tener tus fichas en todos tus dispositivos: las de aquí se suben a tu cuenta. <button type="button" class="btn sm primary" data-a="cuenta-entrar">Entrar con Google</button></p>`;
   return store.mode === 'cuenta'
     ? '<p class="notice"><b>Guardado en tu cuenta.</b> Tus fichas se sincronizan entre tus dispositivos cuando abres esta página con tu sesión de Claude.</p>'
     : '<p class="notice"><b>Guardado en este navegador.</b> Si abres la página desde otro dispositivo no verás estas fichas; usa «Descargar copia» e «Importar» para llevarlas contigo.</p>';
@@ -5200,7 +5238,9 @@ const MESA = {
   histQ: [], histBusy: false, saveT: null, seenReq: new Set(), wasMember: false, gotSala: false, gotEd: false, pendRender: false,
 };
 const MESA_COLORES = ['#f2c75c', '#e0703a', '#8fbf6a', '#6fb3d9', '#c48be0', '#e05a7a', '#5fd1b5', '#d9d9d9'];
-const MESA_MAX_DADOS = 20;
+const MESA_MAX_DADOS = 20, MESA_MAX_SALAS = 6;
+// el administrador de la app instalable (FORJA_ADMIN, su identificador de Firebase) puede cerrar salas de otros
+const mesaEsAdmin = () => !!(window.FORJA_NUBE && window.FORJA_ADMIN && MESA.uid && MESA.uid === window.FORJA_ADMIN);
 const okColor = c => (/^#[0-9a-f]{6}$/i.test(String(c || '')) ? String(c) : '');
 const mesaHora = t => new Date(t).toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' });
 function mesaHash(s) { let h = 2166136261; for (const ch of String(s)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return (h >>>= 0).toString(36); }
@@ -5488,7 +5528,7 @@ function mesaItems(u) {
 }
 function mesaHistorial(global) {
   const s = mesaSalaDoc() || {}; const borrado = s.borrado || 0; const desde = s.creada || 0; const out = [];
-  new Set([...MESA.hists.keys(), ...VIVO.docs.keys()]).forEach(u => { if (!global && u !== MESA.uid) return; mesaItems(u).forEach(e => { if (!e || (e.t || 0) < desde) return; if (global && (!e.pub || e.t <= borrado)) return; out.push(Object.assign({}, e, { uid: u })); }); });
+  new Set([...MESA.hists.keys(), ...VIVO.docs.keys()]).forEach(u => { mesaItems(u).forEach(e => { if (!e || (e.t || 0) < desde) return; if (!global && u !== MESA.uid && !(e.para === MESA.uid && e.t > (MESA.miBorrado || 0))) return; if (global && (!e.pub || e.t <= borrado)) return; out.push(Object.assign({}, e, { uid: u })); }); });
   return out.sort((a, b) => b.t - a.t).slice(0, 200);
 }
 function mesaHistHTML(global) {
@@ -5508,7 +5548,7 @@ function mesaRoll(rec) {
   if (esDM && MESA.dmPub) { MESA.dmPub = false; setTimeout(() => mesaChanged(), 0); }
   const quien = mesaQuien(); const id = Math.random().toString(36).slice(2, 10);
   const r = { kind: rec.kind, modo: rec.modo || '', k: rec.k || 0, tipo: rec.tipo || '', crit: !!rec.crit, pifia: !!rec.pifia, d: rec.dice.slice(0, MESA_MAX_DADOS).map(d => [d.s, d.v, (d.off ? 1 : 0) + (d.neg ? 2 : 0)]) };
-  mesaLog({ id, k: 'tirada', txt: rec.label, total: rec.total, det: mesaDadosTxt(rec), pub, quien, r: pub ? r : undefined });
+  mesaLog({ id, k: 'tirada', txt: rec.label, total: rec.total, det: mesaDadosTxt(rec), pub, quien, r: pub ? r : undefined, para: MESA.para || undefined });
   const R = MESA.roomApi;
   if (pub && R && typeof R.emit === 'function' && MESA.vivoSala && (!R.connected || R.connected())) {
     R.emit('tirada', { sala: MESA.salaId, uid: MESA.uid, id, txt: String(rec.label).slice(0, 100), total: rec.total, quien: quien.slice(0, 80), r }).catch(e => { if (e && e.code) mesaVivoSt(e.code === 'not_permitted' ? 'no' : undefined, e.code); });
@@ -5559,14 +5599,14 @@ function viewMesa() {
     if (s && (s.rechazados || {})[MESA.uid] >= (j.solicitado || 0)) return `<span class="small" style="color:var(--red-hi)">El DM no aceptó tu solicitud.</span><button type="button" class="btn sm ghost" data-a="mesa-salir">Quitar</button>`;
     return `<span class="small muted">Solicitud enviada con <b>${esc(j.nombre || '')}</b>: espera a que el DM te acepte.</span><button type="button" class="btn sm ghost" data-a="mesa-salir">Cancelar</button>`;
   };
-  const lista = otras.length ? `<div class="mesa-list">${otras.map(([id, s]) => `<div class="mesa-card"><span class="seal">${ICON.logo}</span><div><b>${esc(s.nombre || 'Sala')}</b><small class="muted">DM: ${esc(s.dm || '—')} · ${Object.values(s.miembros || {}).filter(Boolean).length} jugadores</small></div><div class="row">${estado(id)}</div></div>`).join('')}</div>`
+  const lista = otras.length ? `<div class="mesa-list">${otras.map(([id, s]) => `<div class="mesa-card"><span class="seal">${ICON.logo}</span><div><b>${esc(s.nombre || 'Sala')}</b><small class="muted">DM: ${esc(s.dm || '—')} · ${Object.values(s.miembros || {}).filter(Boolean).length} jugadores</small></div><div class="row">${estado(id)}${mesaEsAdmin() ? `<button type="button" class="btn sm ghost" data-a="mesa-admin-cerrar" data-id="${esc(id)}" title="Solo tú puedes cerrar salas de otros">Cerrar sala</button>` : ''}</div></div>`).join('')}</div>`
     : '<p class="muted small">No hay otras salas abiertas ahora mismo.</p>';
   const huerfana = j && j.sala && j.sala !== MESA.uid && !MESA.salas.has(j.sala) ? `<p class="notice">La sala a la que pediste unirte ya no está abierta. <button type="button" class="linkbtn" data-a="mesa-salir">Quitar la solicitud</button></p>` : '';
   return `<div class="view mesa">${head}
     <div class="mesa-cols"><section class="panel"><h3>Tu sala</h3>${tuSala}${mia && !mia.abierta ? '<p class="small muted">Tu sala está cerrada: créala de nuevo para volver a jugar.</p>' : ''}</section>
     <section class="panel"><h3>Salas abiertas</h3>${huerfana}${lista}</section></div>${mesaAyudaCompartir()}</div>`;
 }
-function mesaAyudaCompartir() { if (window.FORJA_NUBE) return `<p class="small muted">Para jugar juntos, cada uno abre la app y entra con su cuenta de Google. Quien crea la sala es el DM; los demás piden unirse con una de sus fichas.${MESA.uid ? ` Has entrado como ${esc(window.FORJA_NUBE.nombre())}. <button type="button" class="linkbtn small" data-a="mesa-salir">Salir de tu cuenta</button>` : ''}</p>`; return `<p class="small muted">Para que tus amigos entren: invítalos por correo desde el menú Compartir como «Editor» (o «Colaborador» si son de tu misma organización de Claude) y no actives el enlace público. Cada uno usa su propia cuenta y sus propias fichas, y en la mesa solo puede cambiar lo suyo: su sala, su ficha, su historial y su tablero.</p>`; }
+function mesaAyudaCompartir() { if (window.FORJA_NUBE) return `<p class="small muted">Para jugar juntos, cada uno abre la app y entra con su cuenta de Google. Quien crea la sala es el DM; los demás piden unirse con una de sus fichas.${MESA.uid ? ` Has entrado como ${esc(window.FORJA_NUBE.nombre())}. <button type="button" class="linkbtn small" data-a="cuenta-salir">Salir de tu cuenta</button>` : ''}</p>`; return `<p class="small muted">Para que tus amigos entren: invítalos por correo desde el menú Compartir como «Editor» (o «Colaborador» si son de tu misma organización de Claude) y no actives el enlace público. Cada uno usa su propia cuenta y sus propias fichas, y en la mesa solo puede cambiar lo suyo: su sala, su ficha, su historial y su tablero.</p>`; }
 function viewMesaDM() {
   if (MESA.st === 'off') mesaInit();
   const no = mesaSinAcceso(); if (no) return `<div class="view mesa">${no}</div>`;
@@ -5672,12 +5712,14 @@ async function mesaAccion(a, t) {
       case 'mesa-cerrar': return mesaPregunta('¿Cerrar la sala? Los jugadores ya no podrán entrar ni ver el historial; a cada uno le preguntaremos si quiere guardar en su ficha los cambios de la partida.', 'cerrar');
       case 'mesa-borrar': if (MESA.rol !== 'dm') return; return mesaPregunta('¿Borrar el historial de la mesa? Desaparece para todos los jugadores; los historiales personales se conservan.', 'borrar');
       case 'mesa-borrar-mio': return mesaPregunta('¿Borrar tu historial? Se borran todas tus tiradas y acciones en esta sala, también las secretas; las que mostraste a todos desaparecen además del historial de la mesa.', 'borrarmio');
+      case 'mesa-admin-cerrar': { if (!mesaEsAdmin()) return; const s = MESA.salas.get(t.dataset.id); return mesaPregunta('¿Cerrar la sala «' + ((s && s.nombre) || 'Sala') + '» de ' + ((s && s.dm) || 'otro DM') + '? Sus jugadores dejan de verla; su DM puede volver a crearla.', 'admincerrar', t.dataset.id); }
       case 'mesa-si': {
         closeModal(true); const u = t.dataset.u;
         if (t.dataset.act === 'quitar') await db.doc('salas/' + me).update({ miembros: { [u]: null }, rechazados: { [u]: Date.now() } });
         else if (t.dataset.act === 'cerrar') { vivoCambia(d => { d.comb = null; d.vtt = null; }); await db.doc('salas/' + me).update({ abierta: false }); location.hash = 'mesa'; }
+        else if (t.dataset.act === 'admincerrar' && mesaEsAdmin() && u && u !== me) { await db.doc('salas/' + u).update({ abierta: false }); toast('Sala cerrada.'); }
         else if (t.dataset.act === 'borrarmio') {
-          MESA.histQ = []; MESA.histMias = []; MESA.hists.set(me, { sala: MESA.salaId, items: [], upd: Date.now() });
+          MESA.histQ = []; MESA.histMias = []; MESA.miBorrado = Date.now(); MESA.hists.set(me, { sala: MESA.salaId, items: [], upd: Date.now() });
           vivoCambia(d => { d.h = []; });
           await db.doc('hist/' + me).set({ sala: MESA.salaId, items: [], upd: Date.now() });
           mesaChanged('hist'); toast('Tu historial quedó vacío.');
@@ -5715,6 +5757,7 @@ async function mesaCrear(form) {
   const db = MESA.db; if (!db || !MESA.uid) { toast('La mesa online no está disponible aquí.'); return; }
   const nombre = String(form.nombre.value || '').trim().slice(0, 60); const dm = String(form.dm.value || '').trim().slice(0, 40);
   if (!nombre) { toast('Escribe un nombre para la sala.'); return; }
+  if ([...MESA.salas.keys()].filter(id => id !== MESA.uid).length >= MESA_MAX_SALAS) { openModal(`<h2>No hay lugar para otra sala</h2><p>Ya hay ${MESA_MAX_SALAS} salas abiertas, el máximo. Cuando alguien cierre la suya podrás crear la tuya.</p><div class="row"><button type="button" class="btn primary" data-a="cerrar">Entendido</button></div>`); return; }
   if (MESA.myJug && MESA.myJug.sala) {
     MESA.pendCrear = { nombre, dm };
     if (mesaSoyMiembro() && mesaHayCambios()) { openModal(`<h2>¿Seguro?</h2><p>Estás en otra sala como jugador. Para crear la tuya saldrás de ella. ¿Quieres guardar antes en tu ficha propia los cambios de esa partida?</p>${mesaGuardarBotones('mesa-si', ' data-act="crear"')}<button type="button" class="btn ghost" data-a="cerrar">Cancelar</button></div>`); return; }
@@ -5751,8 +5794,7 @@ document.addEventListener('click', ev => {
   const t = ev.target.closest('[data-a]'); if (!t) return; const a = t.dataset.a;
   if (/^(FORM|INPUT|SELECT|TEXTAREA|LABEL)$/.test(t.tagName)) return; // los formularios y campos siguen su comportamiento normal
   if (a === 'mesa-rest-ok') { mesaDescansoOk(t.dataset.t, t.dataset.u); return; }
-  if (a === 'mesa-entrar') { ev.preventDefault(); window.FORJA_NUBE.entrar().then(ok => { if (ok) { MESA.st = 'off'; mesaInit(); } }).catch(() => toast('No se pudo entrar con Google. Inténtalo otra vez.')); return; }
-  if (a === 'mesa-salir') { ev.preventDefault(); window.FORJA_NUBE.salir().then(() => location.reload()); return; }
+  if (a === 'mesa-entrar') { ev.preventDefault(); cuentaEntrar(); return; }
   if (a === 'mesa-reintentar') { ev.preventDefault(); MESA.st = 'off'; mesaInit(); return; }
   if (/^mesa-/.test(a)) { ev.preventDefault(); mesaAccion(a, t); }
 });
@@ -6136,11 +6178,13 @@ function combPG(id, v) { const c = combActual(); const e = c && c.enem[id]; if (
 function combTirarPor(uid) {
   const c = combActual(); const r = vivoDe(uid); if (!c || !r) { toast('Aún no llegan los datos de ese personaje.'); return; }
   const prev = [play.ctx, play.P, play.ch, play.modo]; play.ctx = { modo: 'dmpanel', sala: MESA.uid }; play.P = null; play.ch = null; play.modo = 'normal'; const pub = MESA.dmPub; MESA.dmPub = true; let rec;
-  try { rec = rollD20('Iniciativa de ' + r.n, r.ini || 0, r.iv ? { modo: 'ventaja' } : {}); } finally { [play.ctx, play.P, play.ch, play.modo] = prev; MESA.dmPub = pub; }
+  MESA.para = uid;
+  try { rec = rollD20('Iniciativa de ' + r.n, r.ini || 0, r.iv ? { modo: 'ventaja' } : {}); } finally { [play.ctx, play.P, play.ch, play.modo] = prev; MESA.dmPub = pub; MESA.para = ''; }
   if (rec) combCambia(x => { x.ini = x.ini || {}; x.ini[uid] = { total: rec.total, mod: rec.k || 0, dm: true }; });
 }
 // ----- buscador de enemigos -----
 function combAbreBuscador() {
+  if (typeof PWA !== 'undefined' && PWA && !DATOS.best) combBajaBestiario();
   COMB.sel = new Map(); COMB.q = '';
   openModal(`<button type="button" class="btn sm ghost modal-close" data-a="cerrar">Cerrar ✕</button><h2>Agregar enemigos</h2>
     <p class="small muted">Pulsa cada enemigo que quieras, indica cuántos son y, al terminar, pulsa «Agregarlos».</p>
@@ -6148,11 +6192,40 @@ function combAbreBuscador() {
     <div class="comb-best" id="comb-best"></div><div class="comb-pie" id="comb-pie"></div>`);
   combListaEnem(); combPie(); const i = document.querySelector('[data-a="comb-q"]'); if (i) i.focus();
 }
+// En la app instalable el bestiario llega de internet: se descarga al abrir el buscador y la lista se completa al llegar.
+function combBajaBestiario() {
+  DATOS.fallo.best = false;
+  const listo = () => { const el = document.getElementById('comb-best'); if (!el) return; const sel = document.querySelector('[data-a="comb-vd"]');
+    if (sel && DATOS.best) sel.innerHTML = '<option value="">Cualquier VD</option>' + BVDS.filter(v => v !== '').map(v => `<option value="${v}">VD ${v} o menos</option>`).join('');
+    combListaEnem(); };
+  const espera = () => { if (DATOS.cargando === 'best') { setTimeout(espera, 400); return; } listo(); };
+  if (DATOS.cargando) espera(); else cargaDatos('best').then(listo, listo);
+}
+function combNuevoHTML(n) {
+  return `<div class="cb-r cb-nuevo"><div class="cb-p"><span class="lv k">+</span><b>Crear monstruo</b><small>Solo nombre y puntos de golpe</small></div><span class="row" style="gap:6px;flex-wrap:nowrap;align-items:center"><input class="input" style="width:13em;min-width:0" data-a="comb-nn" placeholder="Nombre" aria-label="Nombre del monstruo" maxlength="60" value="${esc(n || '')}"><input class="input" type="number" min="1" max="9999" data-a="comb-npg" placeholder="PG" aria-label="Puntos de golpe" style="width:6em"><button type="button" class="btn sm primary" data-a="comb-crear">Añadir</button></span></div>`;
+}
+function combCrear() {
+  const c = combActual(); if (!c) return;
+  const nn = document.querySelector('[data-a="comb-nn"]'), np = document.querySelector('[data-a="comb-npg"]');
+  const n = ((nn && nn.value) || '').trim().slice(0, 60); const pg = Math.round(+((np && np.value) || 0));
+  if (!n) { toast('Escribe el nombre del monstruo.'); if (nn) nn.focus(); return; }
+  if (!(pg >= 1 && pg <= 9999)) { toast('Escribe sus puntos de golpe (de 1 a 9999).'); if (np) np.focus(); return; }
+  if (Object.keys(c.enem).length >= 60) { toast('La lista ya tiene 60 enemigos.'); return; }
+  const e = Math.random().toString(36).slice(2, 8); const nuevo = { [e]: { m: '', n, pg, max: pg } }; const o = combOrden(c); o.push('e:' + e);
+  combCambia(x => { Object.assign(x.enem, nuevo); x.orden = o; }); vtDesdeComb(nuevo);
+  if (nn) nn.value = ''; if (np) np.value = ''; if (nn) nn.focus();
+  toast('«' + n + '» agregado a la lista.');
+}
 function combListaEnem() {
   const el = document.getElementById('comb-best'); if (!el) return;
-  const res = bestBusca({ q: COMB.q, g: COMB.g, max: COMB.max, min: '', lib: '', tipo: '' });
-  el.innerHTML = res.slice(0, 80).map(m => { const n = COMB.sel.get(m.id); return `<div class="cb-r${n ? ' on' : ''}" data-id="${esc(m.id)}"><button type="button" class="cb-p" data-a="comb-pick" data-id="${esc(m.id)}" aria-pressed="${!!n}"><span class="lv k">${bIcon(m)}</span><b>${esc(m.n)}</b><small>${bRow(m)} · ${BLIB[m.b][1]}</small></button>
-    ${n ? `<label class="cb-n">Cantidad <span class="stepper"><button type="button" data-a="comb-n" data-id="${esc(m.id)}" data-d="-1" aria-label="Uno menos">−</button><input type="number" min="1" max="30" value="${n}" data-a="comb-nset" data-id="${esc(m.id)}" aria-label="Cantidad de ${esc(m.n)}"><button type="button" data-a="comb-n" data-id="${esc(m.id)}" data-d="1" aria-label="Uno más">+</button></span></label>` : ''}<button type="button" class="btn sm ghost" data-a="comb-ver" data-id="${esc(m.id)}">Ver</button></div>`; }).join('') + (res.length > 80 ? `<p class="small muted">Hay ${res.length - 80} más: escribe parte del nombre para encontrarlos.</p>` : '') || '<p class="muted">Sin resultados.</p>';
+  const pwa = typeof PWA !== 'undefined' && PWA && !DATOS.best;
+  const res = pwa ? [] : bestBusca({ q: COMB.q, g: COMB.g, max: COMB.max, min: '', lib: '', tipo: '' });
+  const previo = document.querySelector('[data-a="comb-nn"]'), previoPG = document.querySelector('[data-a="comb-npg"]');
+  const nuevo = !COMB.q || !res.length ? combNuevoHTML(COMB.q || (previo && previo.value) || '') : '';
+  const aviso = pwa ? (DATOS.fallo.best ? '<p class="muted">No se pudo descargar el bestiario: revisa tu conexión. Puedes crear tus propios monstruos arriba.</p>' : '<p class="muted">Cargando el bestiario…</p>') : '';
+  el.innerHTML = nuevo + (aviso || (res.slice(0, 80).map(m => { const n = COMB.sel.get(m.id); return `<div class="cb-r${n ? ' on' : ''}" data-id="${esc(m.id)}"><button type="button" class="cb-p" data-a="comb-pick" data-id="${esc(m.id)}" aria-pressed="${!!n}"><span class="lv k">${bIcon(m)}</span><b>${esc(m.n)}</b><small>${bRow(m)} · ${BLIB[m.b][1]}</small></button>
+    ${n ? `<label class="cb-n">Cantidad <span class="stepper"><button type="button" data-a="comb-n" data-id="${esc(m.id)}" data-d="-1" aria-label="Uno menos">−</button><input type="number" min="1" max="30" value="${n}" data-a="comb-nset" data-id="${esc(m.id)}" aria-label="Cantidad de ${esc(m.n)}"><button type="button" data-a="comb-n" data-id="${esc(m.id)}" data-d="1" aria-label="Uno más">+</button></span></label>` : ''}<button type="button" class="btn sm ghost" data-a="comb-ver" data-id="${esc(m.id)}">Ver</button></div>`; }).join('') + (res.length > 80 ? `<p class="small muted">Hay ${res.length - 80} más: escribe parte del nombre para encontrarlos.</p>` : '') || '<p class="muted">Sin resultados en el bestiario.</p>'));
+  const pg2 = document.querySelector('[data-a="comb-npg"]'); if (pg2 && previoPG && previoPG.value) pg2.value = previoPG.value;
 }
 function combPie() {
   const el = document.getElementById('comb-pie'); if (!el) return; const tot = [...COMB.sel.values()].reduce((a, b) => a + b, 0);
@@ -6207,6 +6280,7 @@ document.addEventListener('click', ev => {
     case 'comb-pick': { const id = t.dataset.id; if (COMB.sel.has(id)) COMB.sel.delete(id); else COMB.sel.set(id, 1); const y = (document.getElementById('comb-best') || {}).scrollTop; combListaEnem(); combPie(); const el = document.getElementById('comb-best'); if (el) el.scrollTop = y; return; }
     case 'comb-n': { const id = t.dataset.id; COMB.sel.set(id, Math.max(1, Math.min(30, (COMB.sel.get(id) || 1) + (+t.dataset.d)))); const y = document.getElementById('comb-best').scrollTop; combListaEnem(); combPie(); document.getElementById('comb-best').scrollTop = y; return; }
     case 'comb-agregar': combAgregar(); return;
+    case 'comb-crear': combCrear(); return;
     default: return;
   }
 });
@@ -8220,6 +8294,7 @@ window.matchMedia('(max-width: 760px)').addEventListener('change', () => { if (c
 if (PWA) { cargaDatos('comp'); window.addEventListener('online', () => { DATOS.fallo = {}; if (!DATOS.comp) cargaDatos('comp'); if (rutaNecesita(currentRoute())) render(); }); }
 render();
 initCloud();
+inicioCuenta();
 setTimeout(mesaInit, 900);
 })();
 

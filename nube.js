@@ -1,4 +1,5 @@
 window.FORJA_FB_CONFIG = {"apiKey": "AIzaSyALbNXS7_ZnqyoNEVyopSkZJxjG4vMu650", "authDomain": "no-hay-carton.firebaseapp.com", "projectId": "no-hay-carton", "storageBucket": "no-hay-carton.firebasestorage.app", "messagingSenderId": "66136769251", "appId": "1:66136769251:web:8c023c74b7921e64aebbd6"};
+window.FORJA_ADMIN = "dcICxUP5n6egm0gRGHOBh4zNdUx2";
 // Mesa online de la app instalable: imita window.claude.use('db' | 'user' | 'room') sobre Firebase
 // (Firestore + inicio de sesión con Google), para que mesa.js, vivo.js, combate.js y vtt*.js funcionen igual.
 // build_pwa.py antepone window.FORJA_FB_CONFIG. Firebase solo se carga al abrir la mesa.
