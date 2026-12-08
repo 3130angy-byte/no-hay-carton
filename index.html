@@ -133,6 +133,22 @@ p { margin: 0; }
   border: 2px solid #6d150f;
 }
 .seal.lg { width: 64px; height: 64px; font-size: 1.25rem; }
+.p-retrato { position: relative; flex: none; display: grid; place-items: center; width: 96px; height: 96px; padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; cursor: default; }
+button.p-retrato { cursor: pointer; }
+.p-retrato .seal.lg { width: 80px; height: 80px; font-size: 1.5rem; }
+.p-retrato.con img { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; display: block; border: 2px solid var(--gold); box-shadow: inset 0 0 0 3px #2a0806, 0 2px 6px rgba(0,0,0,.6); }
+.p-retrato.mini, .p-retrato.mini img { width: 64px; height: 64px; }
+.p-retrato-ed { position: absolute; right: 2px; bottom: 2px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--red); color: var(--gold-hi); border: 1px solid var(--gold); font-size: .8rem; opacity: 0; transition: opacity .15s; }
+button.p-retrato:hover .p-retrato-ed, button.p-retrato:focus-visible .p-retrato-ed { opacity: 1; }
+@media (hover: none) { .p-retrato-ed { opacity: .9; } }
+.rec-zona { display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-start; margin-top: 12px; }
+.rec-lienzo { position: relative; user-select: none; touch-action: none; background: #000; border: 1px solid var(--line, #3a2a20); }
+.rec-lienzo img { width: 100%; height: 100%; display: block; pointer-events: none; }
+.rec-caja { position: absolute; border: 2px solid var(--gold-hi); border-radius: 50%; box-shadow: 0 0 0 9999px rgba(0,0,0,.55); cursor: move; touch-action: none; outline: 1px dashed rgba(246,217,138,.6); outline-offset: -1px; }
+.rec-lienzo { overflow: hidden; }
+.rec-esq { position: absolute; right: -2px; bottom: -2px; width: 18px; height: 18px; background: var(--gold-hi); border: 2px solid #2a0806; border-radius: 4px; cursor: nwse-resize; }
+.rec-lado { display: grid; gap: 8px; justify-items: center; min-width: 150px; }
+.rec-vista { width: 120px; height: 120px; border-radius: 50%; border: 2px solid var(--gold); background: #1d100c; }
 
 /* ---------- creador ---------- */
 .builder-head { display: grid; gap: 14px; }
@@ -932,6 +948,10 @@ body.vt-full .vt-turno { top: 58px; }
 .vt-tc.nueva .vt-tc-a { height: 100%; min-height: 84px; place-items: center; align-content: center; border-style: dashed; color: var(--gold-hi); text-align: center; } .vt-tc.nueva svg { width: 22px; height: 22px; }
 .vt-tab.con-tira .vt-sel { bottom: 134px; } .vt-tab.con-tira .vt-msg.abajo { bottom: 140px; }
 @media (max-width: 900px) { .vt-tira { left: 8px; right: 60px; } .vt-tira-h span { display: none; } }
+
+.vt-pubw { left: 50%; top: 10px; transform: translateX(-50%); display: flex; gap: 8px; align-items: center; background: rgba(18,11,9,.92); border: 1px solid var(--line-hi); border-radius: 10px; padding: 5px 10px; }
+.vt-pubw small { color: var(--gold-hi); font-size: .78rem; white-space: nowrap; }
+.vt-pubw button[disabled] { opacity: .7; cursor: default; }
 </style>
 
 <header class="top">
@@ -2302,7 +2322,7 @@ function viewFichas() {
     ${storeNote()}
     <div class="row"><a class="btn primary" href="#crear">Nueva ficha</a><a class="btn" href="#rapida">Creación rápida</a><button type="button" class="btn gold" data-a="importar-pdf">Importar ficha PDF</button><button type="button" class="btn gold" data-a="importar-html">Importar ficha HTML</button><button type="button" class="btn ghost" data-a="importar">Importar copia (.json)</button><input type="file" id="imp" accept=".json,application/json" hidden><input type="file" id="imp-pdf" accept=".pdf,application/pdf" hidden><input type="file" id="imp-html" accept=".html,.htm,text/html" hidden></div>
     <p class="small muted">«Importar ficha PDF» lee fichas rellenables hechas con la plantilla «Ficha de personaje 5.5» en español y las convierte en fichas jugables con los números de tu PDF. «Importar ficha HTML» abre las fichas descargadas de esta página con «Descargar ficha (HTML)»: las descargadas desde ahora llevan dentro una copia exacta y se importan completas y editables.</p>
-    ${list.length ? `<div class="chars">${list.map(c => `<article class="char"><span class="seal lg">${SEAL[c.clase] || '?'}</span><div><h2>${esc(c.nombre || 'Sin nombre')}</h2><p class="meta">${esc(summaryLine(c) || 'Sin completar')}</p></div>
+    ${list.length ? `<div class="chars">${list.map(c => `<article class="char">${retratoOk(c.retrato) ? `<span class="p-retrato con mini"><img src="${c.retrato}" alt=""></span>` : `<span class="seal lg">${SEAL[c.clase] || '?'}</span>`}<div><h2>${esc(c.nombre || 'Sin nombre')}</h2><p class="meta">${esc(summaryLine(c) || 'Sin completar')}</p></div>
       <div class="acts"><a class="btn sm primary" href="#ficha-${esc(c.id)}">Jugar</a><a class="btn sm ghost" href="#hoja-${esc(c.id)}">Hoja</a>${c.ov ? '<span class="tagk">' + (impDoc(c) === 'PDF' ? 'PDF' : 'HTML') + '</span>' : `<button type="button" class="btn sm ghost" data-a="editar" data-id="${esc(c.id)}">Editar</button>`}<button type="button" class="btn sm ghost" data-a="duplicar" data-id="${esc(c.id)}">Duplicar</button><button type="button" class="btn sm ghost" data-a="eliminar" data-id="${esc(c.id)}">${ui.confirm === 'del-' + c.id ? '¿Eliminar definitivamente?' : 'Eliminar'}</button></div></article>`).join('')}</div>`
       : '<div class="empty"><span class="empty-art" aria-hidden="true">' + ICON.modo.hechas + '</span>Todavía no hay fichas guardadas. Crea una o guarda una de las fichas hechas.</div>'}</div>`;
 }
@@ -3642,7 +3662,7 @@ function viewPlay(ch) {
     ${play.ctx ? mesaStrip() : ''}<div class="row"${play.ctx ? ' hidden' : ''}><a class="btn sm ghost" href="#fichas">← Mis fichas</a><a class="btn sm ghost" href="#hoja-${esc(c.id)}">Hoja imprimible</a>${c.ov ? (impDoc(c) === 'PDF' ? '<button type="button" class="btn sm ghost" data-a="importar-pdf-ficha">Volver a importar el PDF</button>' : '<button type="button" class="btn sm ghost" data-a="importar-html">Volver a importar la ficha HTML</button>') : `<button type="button" class="btn sm ghost" data-a="editar" data-id="${esc(c.id)}">Editar</button>`}</div>
     ${c.ov ? `<p class="notice"><b>Ficha importada de tu ${impDoc(c)}</b> (${esc(new Date((c.importado && c.importado.fecha) || Date.now()).toLocaleDateString('es'))}). Usa los números de tu ${impDoc(c)}. Para subir o bajar de nivel pulsa el cuadro de nivel: los cambios se suman a esos números. ${play.ctx ? '' : '<button type="button" class="linkbtn" data-a="p-revisar">Revisar clase, dotes y conjuros gratis</button>'}</p>` : ''}
     <header class="p-head framed">
-      <span class="seal lg">${P.seal}</span>
+      ${retratoCab(c, P)}
       <div class="p-name"><h1>${esc(P.nombre)}</h1><p class="muted">${esc(P.sub)}</p>${lvPend ? `<p class="small" style="color:var(--red-hi)">Faltan ${lvPend} elecciones de nivel: complétalas con «Editar».</p>` : ''}</div>
       <div class="p-lv"><button type="button" class="p-lvbtn" data-a="p-lvup"${n >= 20 || (c.ov && !CL[c.clase]) ? ' disabled' : ''} title="${n >= 20 ? 'Nivel máximo' : c.ov && !CL[c.clase] ? 'Clase no reconocida: corrígela en «Revisar clase, dotes y conjuros gratis»' : 'Subir a nivel ' + (n + 1)}"><span class="lbl">Nivel</span><b>${n}</b><small>${n >= 20 ? 'máximo' : c.ov && !CL[c.clase] ? 'del PDF' : 'Subir ▲'}</small></button>${n > 1 && (!c.ov || CL[c.clase]) ? `<button type="button" class="linkbtn small" data-a="p-lvdown">Bajar a nivel ${n - 1}</button>` : ''}</div>
       <div class="p-rest">${play.ctx && play.ctx.modo === 'jugador' ? '<button type="button" class="btn sm off" disabled title="Solo el DM inicia los descansos">Descanso corto</button><button type="button" class="btn sm off" disabled title="Solo el DM inicia los descansos">Descanso largo</button>' : '<button type="button" class="btn sm" data-a="p-short">Descanso corto</button><button type="button" class="btn sm" data-a="p-long">Descanso largo</button>'}<button type="button" class="btn sm ghost" data-a="p-log">Historial</button></div>
@@ -3773,6 +3793,77 @@ function viewHoja(id) {
   if (!ch) return viewFicha(id);
   return `<div class="view"><div class="row"><a class="btn sm ghost" href="#ficha-${esc(id)}">← Volver a la ficha jugable</a><button type="button" class="btn sm" data-a="dl-html" data-id="${esc(id)}">Descargar ficha (HTML)</button><button type="button" class="btn sm" data-a="dl-pdf" data-id="${esc(id)}">Descargar ficha (PDF)</button><button type="button" class="btn sm ghost" data-a="dl-json" data-id="${esc(id)}">Descargar copia (.json)</button></div>${sheetHTML(ch, derive(ch), true)}</div>`;
 }
+// ---------- retrato de la ficha ----------
+const RETRATO_LADO = 320; // píxeles de la imagen guardada (cuadrada, JPEG)
+const retratoOk = u => typeof u === 'string' && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(u) && u.length < 400000;
+function retratoCab(c, P) {
+  const img = retratoOk(c.retrato) ? `<img src="${c.retrato}" alt="Retrato de ${esc(P.nombre)}">` : `<span class="seal lg">${P.seal}</span>`;
+  if (play.ctx) return `<span class="p-retrato${retratoOk(c.retrato) ? ' con' : ''}">${img}</span>`;
+  return `<button type="button" class="p-retrato${retratoOk(c.retrato) ? ' con' : ''}" data-a="p-retrato" title="${retratoOk(c.retrato) ? 'Cambiar la imagen' : 'Poner una imagen de tu personaje'}" aria-label="${retratoOk(c.retrato) ? 'Cambiar la imagen' : 'Poner una imagen de tu personaje'}">${img}<span class="p-retrato-ed" aria-hidden="true">✎</span></button>`;
+}
+const RECORTE = { img: null, x: 0, y: 0, s: 0, W: 0, H: 0, arr: null };
+function retratoAbre() {
+  const c = play.ch; if (!c || play.ctx) return; RECORTE.img = null;
+  openModal(`<button type="button" class="btn sm ghost modal-close" data-a="cerrar">Cerrar ✕</button><h2>Imagen de ${esc(c.nombre || 'tu personaje')}</h2>
+    <p class="small muted">Elige una imagen y mueve el recuadro hasta la parte que quieres ver en la ficha. Cambia su tamaño con la barra o arrastrando la esquina.</p>
+    <label class="btn gold sm rec-file">Elegir imagen<input type="file" accept="image/*" data-a="rec-file" hidden></label>
+    <div class="rec-zona" id="rec-zona" hidden><div class="rec-lienzo" id="rec-lienzo"><img id="rec-img" alt="" draggable="false"><div class="rec-caja" id="rec-caja"><span class="rec-esq" data-esq="1"></span></div></div>
+      <div class="rec-lado"><span class="flabel">Así se verá</span><canvas id="rec-vista" width="120" height="120" class="rec-vista"></canvas>
+      <label class="field"><span>Tamaño del recuadro</span><input type="range" min="10" max="100" value="80" data-a="rec-tam" aria-label="Tamaño del recuadro"></label></div></div>
+    <div class="row" style="margin-top:12px"><button type="button" class="btn primary" data-a="p-rec-guardar" disabled>Guardar imagen</button>${retratoOk(c.retrato) ? '<button type="button" class="btn ghost" data-a="p-rec-quitar">Quitar la imagen</button>' : ''}<button type="button" class="btn ghost" data-a="cerrar">Cancelar</button></div>`);
+}
+function retratoCarga(file) {
+  if (!file || !/^image\//.test(file.type)) { toast('Ese archivo no es una imagen.'); return; }
+  if (file.size > 25 * 1024 * 1024) { toast('La imagen es demasiado grande (máximo 25 MB).'); return; }
+  const url = URL.createObjectURL(file); const im = new Image();
+  im.onload = () => {
+    RECORTE.img = im; const zona = document.getElementById('rec-zona'); if (!zona) return; zona.hidden = false;
+    const el = document.getElementById('rec-img'); el.src = url;
+    const max = Math.min(440, (document.getElementById('modal-in').clientWidth || 600) - 190);
+    const k = Math.min(1, Math.max(220, max) / Math.max(im.naturalWidth, im.naturalHeight));
+    RECORTE.W = Math.round(im.naturalWidth * k); RECORTE.H = Math.round(im.naturalHeight * k);
+    const L = document.getElementById('rec-lienzo'); L.style.width = RECORTE.W + 'px'; L.style.height = RECORTE.H + 'px';
+    const lado = Math.min(RECORTE.W, RECORTE.H); RECORTE.s = Math.round(lado * 0.8); RECORTE.x = (RECORTE.W - RECORTE.s) / 2; RECORTE.y = (RECORTE.H - RECORTE.s) / 2;
+    const r = document.querySelector('[data-a="rec-tam"]'); if (r) r.value = 80;
+    const g = document.querySelector('[data-a="p-rec-guardar"]'); if (g) g.disabled = false;
+    retratoPinta();
+  };
+  im.onerror = () => { URL.revokeObjectURL(url); toast('No se pudo abrir esa imagen.'); };
+  im.src = url;
+}
+function retratoPinta() {
+  const R = RECORTE; if (!R.img) return; const lado = Math.min(R.W, R.H);
+  R.s = Math.max(24, Math.min(lado, R.s)); R.x = Math.max(0, Math.min(R.W - R.s, R.x)); R.y = Math.max(0, Math.min(R.H - R.s, R.y));
+  const b = document.getElementById('rec-caja'); if (!b) return;
+  Object.assign(b.style, { left: R.x + 'px', top: R.y + 'px', width: R.s + 'px', height: R.s + 'px' });
+  const v = document.getElementById('rec-vista'); if (v) { const k = R.img.naturalWidth / R.W; const x = v.getContext('2d'); x.clearRect(0, 0, v.width, v.height); x.drawImage(R.img, R.x * k, R.y * k, R.s * k, R.s * k, 0, 0, v.width, v.height); }
+}
+function retratoGuarda() {
+  const R = RECORTE, c = play.ch; if (!R.img || !c) return; const k = R.img.naturalWidth / R.W;
+  const cv = document.createElement('canvas'); cv.width = cv.height = RETRATO_LADO; const x = cv.getContext('2d');
+  x.fillStyle = '#1d100c'; x.fillRect(0, 0, RETRATO_LADO, RETRATO_LADO); x.imageSmoothingQuality = 'high';
+  x.drawImage(R.img, R.x * k, R.y * k, R.s * k, R.s * k, 0, 0, RETRATO_LADO, RETRATO_LADO);
+  c.retrato = cv.toDataURL('image/jpeg', 0.86); URL.revokeObjectURL(R.img.src); R.img = null;
+  closeModal(true); playSaveSoon(); rerenderPlay(); toast('Imagen guardada en la ficha.');
+}
+document.addEventListener('change', ev => { const t = ev.target; if (t && t.dataset && t.dataset.a === 'rec-file') retratoCarga(t.files && t.files[0]); });
+document.addEventListener('input', ev => {
+  const t = ev.target; if (!t || !t.dataset || t.dataset.a !== 'rec-tam' || !RECORTE.img) return;
+  const R = RECORTE; const cx = R.x + R.s / 2, cy = R.y + R.s / 2; R.s = Math.round(Math.min(R.W, R.H) * (+t.value) / 100); R.x = cx - R.s / 2; R.y = cy - R.s / 2; retratoPinta();
+});
+// mover el recuadro (o agrandarlo desde la esquina) con ratón o dedo
+document.addEventListener('pointerdown', ev => {
+  const b = ev.target.closest && ev.target.closest('#rec-caja'); if (!b || !RECORTE.img) return;
+  ev.preventDefault(); const esq = !!ev.target.closest('.rec-esq');
+  RECORTE.arr = { esq, px: ev.clientX, py: ev.clientY, x: RECORTE.x, y: RECORTE.y, s: RECORTE.s }; try { b.setPointerCapture(ev.pointerId); } catch (_) {}
+});
+document.addEventListener('pointermove', ev => {
+  const a = RECORTE.arr; if (!a) return; const dx = ev.clientX - a.px, dy = ev.clientY - a.py;
+  if (a.esq) { RECORTE.s = a.s + Math.max(dx, dy); RECORTE.x = a.x; RECORTE.y = a.y; const lado = Math.min(RECORTE.W - a.x, RECORTE.H - a.y); RECORTE.s = Math.min(RECORTE.s, lado); const r = document.querySelector('[data-a="rec-tam"]'); if (r) r.value = Math.round(RECORTE.s / Math.min(RECORTE.W, RECORTE.H) * 100); }
+  else { RECORTE.x = a.x + dx; RECORTE.y = a.y + dy; }
+  retratoPinta();
+});
+['pointerup', 'pointercancel'].forEach(tp => document.addEventListener(tp, () => { RECORTE.arr = null; }));
 function rerenderPlay() { if (!play.ch) return; const y = window.scrollY; $('#main').innerHTML = viewPlay(play.ch); window.scrollTo(0, y); combBloqueo(); }
 
 // ---------- lanzar conjuros ----------
@@ -4256,6 +4347,9 @@ document.addEventListener('click', ev => {
   const changed = () => { playSaveSoon(); rerenderPlay(); };
   switch (a) {
     case 'cast-go': castGo(t); return;
+    case 'p-retrato': retratoAbre(); return;
+    case 'p-rec-guardar': retratoGuarda(); return;
+    case 'p-rec-quitar': if (play.ch) { delete play.ch.retrato; closeModal(true); playSaveSoon(); rerenderPlay(); toast('Imagen quitada.'); } return;
     case 'p-dados': setDicePref(t.dataset.v); rerenderPlay(); if (es3d() && D3.p) D3.p.then(() => rerenderPlay()); return;
     case 'p-lvup': if (c.ov && !CL[c.clase]) return; if (!DATOS.comp) { toast('Necesitas conexión para subir de nivel.'); return; } openLvConfirm(1); return;
     case 'p-dummy': return;
@@ -6555,7 +6649,7 @@ function vtCarga() {
   if (VTT.esc || VTT.carga || !MESA.db || !vtDM()) return VTT.carga;
   VTT.carga = (async () => {
     try {
-      const s = await vtIntento(() => MESA.db.collection(vtPriv('esc')).get()); VTT.esc = new Map(s.docs.filter(d => d.exists).map(d => [d.id, vtLee(clone(d.data()), d.id)]));
+      const s = await vtIntento(() => MESA.db.collection(vtPriv('esc')).get()); VTT.esc = new Map(s.docs.filter(d => d.exists).map(d => [d.id, vtLee(clone(d.data()), d.id)])); vtRecuperaBorradores();
       const p = vtPub(); const E = p && VTT.esc.get(p.id); // lo que vieron los jugadores puede ser más nuevo que lo último guardado
       if (E) Object.values(p.tk).forEach(t => { const k = E.tk[t.id]; if (k && t.z > k.z) { k.x = t.x; k.y = t.y; k.z = t.z; } });
       if (!VTT.esc.has(VTT.vista)) VTT.vista = E ? p.id : ([...VTT.esc.values()].sort((a, b) => b.at - a.at)[0] || { id: '' }).id;
@@ -6567,11 +6661,44 @@ function vtCarga() {
 }
 async function vtCargaLib() { if (VTT.lib || VTT.libOn || !MESA.db) return VTT.libP; VTT.libOn = true; let fin; VTT.libP = new Promise(r => { fin = r; }); try { const s = await vtIntento(() => MESA.db.collection(vtPriv('img')).get()); VTT.lib = new Map(s.docs.filter(d => d.exists).map(d => [d.id, clone(d.data())])); } catch (_) { VTT.lib = new Map(); } VTT.libOn = false; fin(); if (vtRuta()) vtPinta(); }
 const vtLibRef = (id, m) => MESA.uid + '/' + id + '/' + (m.nt || 1);
-function vtGuardaPronto(id, ms) { clearTimeout(VTT.tSave.get(id)); VTT.tSave.set(id, setTimeout(() => vtGuarda(id), ms)); }
+// Lo que cambia el DM queda pendiente (y como borrador en este dispositivo) hasta que pulsa «Publicar tablero»:
+// entonces se escribe una sola vez el estado final de cada escena, sin contar lo que borró o rehízo por el camino.
+VTT.pend = new Set(); VTT.pendPub = false; VTT.tBorr = new Map();
+const vtBorrKey = id => 'forja-vtb-' + MESA.uid + '-' + id;
+function vtSerial(E) { const d = vivoLimpio(E); delete d.id; Object.values(d.tk || {}).forEach(t => { delete t.id; }); return d; }
+function vtBorrador(id, ya) {
+  clearTimeout(VTT.tBorr.get(id)); VTT.tBorr.delete(id);
+  const pon = () => { const E = VTT.esc && VTT.esc.get(id); if (!E) return; try { localStorage.setItem(vtBorrKey(id), JSON.stringify(vtSerial(E))); } catch (_) { /* sin espacio: queda en memoria */ } };
+  if (ya) pon(); else VTT.tBorr.set(id, setTimeout(pon, 700));
+}
+function vtBorradorFuera(id) { clearTimeout(VTT.tBorr.get(id)); VTT.tBorr.delete(id); try { localStorage.removeItem(vtBorrKey(id)); } catch (_) {} }
+// recupera borradores que no se publicaron (p. ej. si se cerró la app)
+function vtRecuperaBorradores() {
+  const pre = 'forja-vtb-' + MESA.uid + '-';
+  for (let i = localStorage.length - 1; i >= 0; i--) {
+    const k = localStorage.key(i); if (!k || !k.startsWith(pre)) continue; const id = k.slice(pre.length);
+    try { const d = JSON.parse(localStorage.getItem(k)); const E = VTT.esc.get(id); if (!d || (E && (d.upd || 0) <= (E.upd || 0))) { localStorage.removeItem(k); continue; } VTT.esc.set(id, vtLee(d, id)); VTT.pend.add(id); if (vtActiva() === id) VTT.pendPub = true; } catch (_) { localStorage.removeItem(k); }
+  }
+}
+function vtGuardaPronto(id) { if (!vtDM()) return; VTT.pend.add(id); vtBorrador(id); vtBotonPub(); }
+function vtBotonPub() {
+  const el = document.getElementById('vt-pubw'); if (!el) return; if (!vtDM()) { if (el.innerHTML) el.innerHTML = ''; el.hidden = true; return; }
+  const n = VTT.pend.size + (VTT.pendPub && !VTT.pend.has(vtActiva()) ? 1 : 0);
+  const h = n ? `<button type="button" class="btn primary sm" data-a="vt-publicar" title="Guarda tus escenas y muestra a los jugadores el estado actual del tablero">Publicar tablero</button><small>Cambios sin publicar</small>`
+    : `<button type="button" class="btn ghost sm" disabled>Tablero publicado</button>`;
+  if (el._h !== h) { el._h = h; el.innerHTML = h; } el.hidden = false;
+}
+async function vtPublicarTodo() {
+  if (!vtDM()) return; const ids = [...VTT.pend]; const act = vtActiva(); const pub = VTT.pendPub || ids.includes(act);
+  VTT.pend.clear(); VTT.pendPub = false; vtBotonPub();
+  for (const id of ids) { await vtGuarda(id); if (!VTT.pend.has(id)) vtBorradorFuera(id); }
+  if (pub && act && VTT.esc.get(act)) vtPublica(act);
+  vtBotonPub(); toast(VTT.pend.size ? 'Parte del tablero no se pudo publicar: vuelve a intentarlo.' : pub ? 'Tablero publicado: los jugadores ya ven los cambios.' : 'Escenas guardadas.');
+}
 async function vtGuarda(id) {
   clearTimeout(VTT.tSave.get(id)); VTT.tSave.delete(id); const E = VTT.esc && VTT.esc.get(id); if (!E || !MESA.db) return;
   if (VTT.guardando === id) { vtGuardaPronto(id, 600); return; } VTT.guardando = id; const d = vivoLimpio(E); delete d.id; Object.values(d.tk).forEach(t => { delete t.id; });
-  try { await vtIntento(() => MESA.db.doc(vtPriv('esc/' + id)).set(d)); } catch (e) { toast('No se pudo guardar la escena. ' + (((e && e.code) === 'quota_exceeded') ? vtErr(e) : 'Se reintentará.')); vtGuardaPronto(id, 8000); } finally { VTT.guardando = ''; }
+  try { await vtIntento(() => MESA.db.doc(vtPriv('esc/' + id)).set(d)); } catch (e) { toast('No se pudo guardar la escena. ' + (((e && e.code) === 'quota_exceeded') ? vtErr(e) : 'Pulsa otra vez «Publicar tablero».')); vtGuardaPronto(id); } finally { VTT.guardando = ''; }
 }
 function vtGuardaTodo() { [...VTT.tSave.keys()].forEach(vtGuarda); }
 function vtEspejo(E) {
@@ -6579,7 +6706,7 @@ function vtEspejo(E) {
   return { e: E.id, n: E.n, map: E.map, w: E.w, h: E.h, bg: E.bg, g: E.g, tk, del: E.del, pm: E.pm, pt: E.pt, fog: E.fog, ar: E.ar, dib: E.dib, mu: E.mu, lz: E.lz, vi: E.vi, sf: E.sf, upd: E.upd };
 }
 function vtPublica(id) { clearTimeout(VTT.tPub && VTT.tPub.t); VTT.tPub = null; const E = VTT.esc && VTT.esc.get(id); if (!E || !vtDM()) return; vivoCambia(d => { d.vtt = vivoLimpio(vtEspejo(E)); }); }
-function vtPublicaPronto(id, ms) { const at = Date.now() + ms; if (VTT.tPub && VTT.tPub.id === id && VTT.tPub.at <= at) return; clearTimeout(VTT.tPub && VTT.tPub.t); VTT.tPub = { id, at, t: setTimeout(() => vtPublica(id), ms) }; }
+function vtPublicaPronto(id) { if (!vtDM()) return; VTT.pendPub = true; vtBotonPub(); }
 function vtCambia(fn) {
   const E = vtDM() && VTT.esc && VTT.esc.get(VTT.vista); if (!E) return; fn(E); E.upd = vtZ(E.upd);
   vtGuardaPronto(E.id, 1500); if (vtActiva() === E.id) vtPublicaPronto(E.id, 120); vtPinta();
@@ -6627,7 +6754,7 @@ function viewTablero() {
     <div class="vt-cuerpo" id="vt-cuerpo"><div class="vt-tab" id="vt-tab" role="application" aria-label="Tablero de juego">
       <div class="vt-m" id="vt-m1"><div class="vt-fondo" id="vt-fondo"></div><img class="vt-map" id="vt-map" alt="" hidden></div><canvas id="vt-grid" aria-hidden="true"></canvas><canvas id="vt-luz" class="vt-capa" aria-hidden="true"></canvas><canvas id="vt-cap" class="vt-capa" aria-hidden="true"></canvas><canvas id="vt-fog" class="vt-capa" aria-hidden="true"></canvas>
       <div class="vt-m" id="vt-m2"></div><canvas id="vt-eti" class="vt-capa" aria-hidden="true"></canvas><svg id="vt-sup" aria-hidden="true"></svg>
-      <p class="vt-msg" id="vt-msg" hidden></p><p class="vt-msg abajo" id="vt-sube" role="status" hidden></p>
+      <div class="vt-ui vt-pubw" id="vt-pubw" role="status" hidden></div><p class="vt-msg" id="vt-msg" hidden></p><p class="vt-msg abajo" id="vt-sube" role="status" hidden></p>
       <div class="vt-ui vt-herr" role="toolbar" aria-label="Herramientas"><button type="button" data-a="vt-herr" data-v="mover" title="Mover fichas y desplazar el mapa (V)" aria-label="Mover">${vi('mover')}</button><button type="button" data-a="vt-herr" data-v="regla" title="Medir en metros (R)" aria-label="Medir en metros">${vi('regla')}</button><button type="button" data-a="vt-herr" data-v="area" title="Área de un conjuro (A)" aria-label="Área de un conjuro">${vi('area')}</button><button type="button" data-a="vt-herr" data-v="dib" title="Dibujar (D)" aria-label="Dibujar">${vi('lapiz')}</button><button type="button" data-a="vt-herr" data-v="png" title="Señalar un punto (P)" aria-label="Señalar un punto">${vi('png')}</button>${vtDM() ? `<button type="button" data-a="vt-herr" data-v="niebla" title="Niebla de guerra (N)" aria-label="Niebla de guerra">${vi('niebla')}</button><button type="button" data-a="vt-herr" data-v="muro" title="Paredes y puertas (W)" aria-label="Paredes y puertas">${vi('muro')}</button><button type="button" data-a="vt-herr" data-v="luz" title="Luces y visión (L)" aria-label="Luces y visión">${vi('luz')}</button>` : ''}</div><div class="vt-ui vt-opc" id="vt-opc" hidden></div>
       <div class="vt-ui vt-zoom"><button type="button" data-a="vt-zoom" data-v="1" title="Acercar (+)" aria-label="Acercar">${vi('mas')}</button><button type="button" data-a="vt-zoom" data-v="-1" title="Alejar (−)" aria-label="Alejar">${vi('menos')}</button><button type="button" data-a="vt-fit" title="Ver todo el mapa (0)" aria-label="Ver todo el mapa">${vi('fit')}</button><button type="button" data-a="vt-panel" title="Panel" aria-label="Mostrar u ocultar el panel">${vi('panel')}</button>${vtDM() ? `<button type="button" data-a="v6-tira" title="Escenarios preparados" aria-label="Escenarios preparados" aria-pressed="false">${vi('escenas')}</button>` : ''}<button type="button" data-a="v5-full" title="Recoger el menú de arriba (tablero a pantalla completa)" aria-label="Recoger el menú de arriba" aria-pressed="false">${vi('menuarr')}</button></div>
       <div class="vt-ui vt-sel" id="vt-sel" hidden></div><div class="vt-ui vt-tb" id="vt-tb" role="toolbar" aria-label="Opciones de la ficha" hidden></div><div class="vt-ui vt-tbm" id="vt-tbm" hidden></div><button type="button" class="vt-ui vt-rot" id="vt-rot" title="Arrastra para girar la ficha (Q y E; doble clic la endereza)" aria-label="Girar la ficha" hidden>${vi('rot')}</button><input class="vt-ui vt-txt input sm" id="vt-txt" maxlength="60" aria-label="Rótulo de la ficha" hidden><div class="vt-ui vt-mini" id="vt-mini" hidden></div><div class="vt-ui vt-tb vt-ftb" id="vt-ftb" role="toolbar" aria-label="Forma de la niebla" hidden></div><div class="vt-ui vt-tb vt-ftb" id="vt-mtb" role="toolbar" aria-label="Muro elegido" hidden></div><div class="vt-ui vt-tira" id="vt-tira" hidden></div><div class="vt-ui vt-turno" id="vt-turno" hidden></div></div>
@@ -6641,7 +6768,7 @@ function vtMonta() {
 }
 function vtDesmonta() { if (!document.body.classList.contains('vt-on')) return; document.body.classList.remove('vt-on', 'vt-cambia', 'vt-full'); if (VTT.ro) { VTT.ro.disconnect(); VTT.ro = null; } VTT.el = null; VTT.drag = null; vtGuardaTodo(); if (VTT.tPub) vtPublica(VTT.tPub.id); }
 function vtAlto() { const c = document.getElementById('vt-cuerpo'); if (!c) return; if (document.body.classList.contains('vt-full')) { c.style.setProperty('--vt-h', window.innerHeight + 'px'); return; } const t = c.getBoundingClientRect().top + window.scrollY; c.style.setProperty('--vt-h', Math.max(380, window.innerHeight - t - 12) + 'px'); }
-function vtPinta(todo) {
+function vtPinta(todo) { vtBotonPub();
   if (!VTT.el || !vtRuta()) return; const E = vtEsc(), dm = vtDM();
   const bar = document.getElementById('vt-bar'); const bh = vtBarra(); if (bar && VTT.barH !== bh) { bar.innerHTML = bh; VTT.barH = bh; bar.classList.toggle('dm', dm); vtAlto(); }
   document.getElementById('vt-cuerpo').classList.toggle('con-panel', !!VTT.panel);
@@ -6831,7 +6958,7 @@ async function vtCrear(f) {
 // Desplazamiento inicial: los hexágonos arrancan con uno entero en la esquina.
 function vtG0(g) { const s = g.c / Math.sqrt(3); return Object.assign({ ox: g.t === 'hf' ? s : g.t === 'hp' ? g.c / 2 : 0, oy: g.t === 'hf' ? g.c / 2 : g.t === 'hp' ? s : 0 }, g); }
 function vtMostrar(id) {
-  const E = VTT.esc && VTT.esc.get(id); if (!E) return; VTT.vista = id; E.upd = vtZ(E.upd); vtGuardaPronto(id, 800); vtPublica(id); vtConsolida(); mesaLog({ k: 'escena', txt: 'Muestra la escena «' + E.n + '»', quien: mesaNombre(MESA.uid) }); toast('Los jugadores ya ven «' + E.n + '».'); vtPinta(true);
+  const E = VTT.esc && VTT.esc.get(id); if (!E) return; VTT.vista = id; E.upd = vtZ(E.upd); VTT.pend.add(id); vtConsolida(); vtPublicarTodo().then(() => vtPublica(id)); mesaLog({ k: 'escena', txt: 'Muestra la escena «' + E.n + '»', quien: mesaNombre(MESA.uid) }); toast('Los jugadores ya ven «' + E.n + '».'); vtPinta(true);
 }
 function vtPregunta(txt, act, id) { openModal(`<h2>¿Seguro?</h2><p>${txt}</p><div class="row"><button type="button" class="btn primary" data-a="vt-si" data-act="${act}" data-id="${esc(id || '')}">Sí</button><button type="button" class="btn ghost" data-a="cerrar">No</button></div>`); }
 function vtPide(tit, val, act, id, extra) { openModal(`<h2>${tit}</h2><form data-a="vt-pide" data-act="${act}" data-id="${esc(id || '')}" class="vt-form"><label class="field"><span>${extra || 'Nombre'}</span><input class="input" name="v" maxlength="60" value="${esc(val)}" required></label><div class="row"><button type="submit" class="btn primary">Aceptar</button><button type="button" class="btn ghost" data-a="cerrar">Cancelar</button></div></form>`); const i = document.querySelector('[data-a="vt-pide"] input'); if (i) { i.focus(); i.select(); } }
@@ -6847,7 +6974,7 @@ function vtUsaImg(id, t) {
 // Borra del almacén un mapa que ya no usa ninguna escena.
 async function vtMapaSuelto(ref) { if (!ref || !ref.startsWith(MESA.uid + '/') || [...VTT.esc.values()].some(x => x.map === ref)) return; try { await vtEspera(4000); await vtBorraImg(ref.split('/')[1]); } catch (_) {} }
 async function vtBorraOk(id) {
-  const E = VTT.esc.get(id); if (!E) return; if (vtActiva() === id) vivoCambia(d => { d.vtt = null; }); clearTimeout(VTT.tSave.get(id)); VTT.tSave.delete(id); VTT.esc.delete(id); if (VTT.vista === id) VTT.vista = ([...VTT.esc.values()].sort((a, b) => b.at - a.at)[0] || { id: '' }).id; vtPinta(true);
+  const E = VTT.esc.get(id); if (!E) return; if (vtActiva() === id) vivoCambia(d => { d.vtt = null; }); clearTimeout(VTT.tSave.get(id)); VTT.tSave.delete(id); VTT.pend.delete(id); vtBorradorFuera(id); VTT.esc.delete(id); vtBotonPub(); if (VTT.vista === id) VTT.vista = ([...VTT.esc.values()].sort((a, b) => b.at - a.at)[0] || { id: '' }).id; vtPinta(true);
   try { await vtIntento(() => MESA.db.doc(vtPriv('esc/' + id)).delete()); vtMapaSuelto(E.map); } catch (_) { toast('No se pudo borrar del todo. Vuelve a intentarlo.'); }
 }
 document.addEventListener('click', async ev => {
@@ -6867,6 +6994,7 @@ document.addEventListener('click', async ev => {
     case 'vt-nueva': vtNuevaModal(); return;
     case 'vt-ver': VTT.vista = t.dataset.id; VTT.sel = ''; VTT.q = ''; vtPinta(true); return;
     case 'vt-mostrar': vtMostrar(t.dataset.id); return;
+    case 'vt-publicar': vtPublicarTodo(); return;
     case 'vt-quitar': vivoCambia(d => { d.vtt = null; }); toast('Los jugadores ya no ven ninguna escena.'); vtPinta(true); return;
     case 'vt-renombra': { const x = VTT.esc.get(t.dataset.id); if (x) vtPide('Nombre de la escena', x.n, 'nombre', x.id); return; }
     case 'vt-copia': { const x = VTT.esc.get(t.dataset.id); if (x) { const c = clone(x); vtEscena(Object.assign(c, { n: (x.n + ' (copia)').slice(0, 60), del: {}, at: Date.now() })); toast('Escena duplicada.'); } return; }
@@ -7004,8 +7132,9 @@ document.addEventListener('keydown', e => {
 });
 document.addEventListener('keyup', e => { if (e.key === ' ') VTT.espacio = false; });
 window.addEventListener('resize', () => { if (VTT.el) { vtAlto(); vtPideGrid(); } });
-window.addEventListener('pagehide', () => { vtGuardaTodo(); if (VTT.tPub) vtPublica(VTT.tPub.id); });
-document.addEventListener('visibilitychange', () => { if (document.hidden) { vtGuardaTodo(); if (VTT.tPub) vtPublica(VTT.tPub.id); } });
+// al salir o pasar a otra app, el borrador se escribe ya en este dispositivo (sin gastar escrituras)
+window.addEventListener('pagehide', () => { [...VTT.pend].forEach(id => vtBorrador(id, true)); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) [...VTT.pend].forEach(id => vtBorrador(id, true)); });
 
 // ======================================================================
 // TABLERO, FASE 3: niebla de guerra, áreas de conjuros en metros, dibujos y señales.
