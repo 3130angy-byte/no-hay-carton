@@ -171,13 +171,12 @@ button.p-retrato:hover .p-retrato-ed, button.p-retrato:focus-visible .p-retrato-
     radial-gradient(circle at 7px calc(100% - 7px), var(--marco-hi) 2.4px, var(--marco-osc) 3.4px, transparent 4.4px),
     radial-gradient(circle at calc(100% - 7px) calc(100% - 7px), var(--marco-hi) 2.4px, var(--marco-osc) 3.4px, transparent 4.4px); }
 .p-lienzo { position: relative; display: block; width: 100%; aspect-ratio: 3 / 4; overflow: hidden; padding: 0; border: 0; border-radius: 1px; color: inherit; font: inherit; cursor: default;
-  background: radial-gradient(circle at 50% 35%, #2a1d18, #0d0907); box-shadow: 0 0 0 2px var(--marco-osc), 0 0 0 3px var(--marco-hi); }
+  background: radial-gradient(circle at 50% 35%, #2a1d18, #0d0907); box-shadow: 0 0 0 1px var(--marco); }
 button.p-lienzo { cursor: pointer; }
 .p-lienzo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; display: block; }
 .p-lienzo::after { content: ""; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 24px rgba(0,0,0,.7); }
 .p-lienzo .p-retrato-ed { z-index: 1; right: 8px; bottom: 8px; }
 .p-cuadro-vacio { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 10px; padding: 14px; text-align: center; color: var(--muted); font-size: .8rem; }
-.p-cuadro figcaption { margin: 9px auto 0; width: fit-content; max-width: 100%; padding: 2px 14px; font-family: var(--font-head); font-size: .78rem; letter-spacing: .06em; color: #24160a; background: linear-gradient(var(--marco-hi), var(--marco)); border: 1px solid var(--marco-osc); border-radius: 2px; box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 2px 4px rgba(0,0,0,.4); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .play.mod-top .p-top { grid-template-columns: minmax(170px, 220px) minmax(0, 1.6fr) minmax(0, 1fr); }
 .play.mod-top .p-stats { grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); }
 .play.mod-top .p-top > .p-cuadro { grid-column: 1; grid-row: 1 / span 2; }
@@ -4346,7 +4345,7 @@ function cuadroRetrato(c, P) {
   const dentro = src ? `<img src="${src}" alt="Retrato de ${esc(P.nombre)}">` : `<span class="p-cuadro-vacio"><span class="seal lg">${P.seal}</span>${play.ctx ? '' : '<small>Pulsa para poner el retrato de medio cuerpo</small>'}</span>`;
   const lienzo = play.ctx ? `<span class="p-lienzo">${dentro}</span>`
     : `<button type="button" class="p-lienzo" data-a="p-retrato-cuerpo" title="Cambiar el retrato de medio cuerpo" aria-label="Cambiar el retrato de medio cuerpo">${dentro}<span class="p-retrato-ed" aria-hidden="true">✎</span></button>`;
-  return `<figure class="p-cuadro">${lienzo}<figcaption>${esc(P.nombre)}</figcaption></figure>`;
+  return `<figure class="p-cuadro">${lienzo}</figure>`;
 }
 const RECORTE = { img: null, x: 0, y: 0, s: 0, W: 0, H: 0, arr: null, asp: 1, modo: 'cara' };
 function retratoSuelta() { const im = RECORTE.img; if (im && /^blob:/.test(im.src)) URL.revokeObjectURL(im.src); RECORTE.img = null; }
@@ -4482,6 +4481,7 @@ function estCss(e, S, url) {
   // lo que era marrón fijo: estados, pestañas, botones, campo de cantidad, nivel, barra de vida, − y + de los usos
   const boton = estRgba(estMezcla(e.cCaja, '#000000', .25), Math.max(e.op, 75)), botonHi = estRgba(estMezcla(e.cCaja, '#ffffff', .07), Math.max(e.op, 80));
   css += `${S}{--card-hi:${botonHi};--marco:${e.cBorde};--marco-hi:${bHi};--marco-osc:${bOsc};}`;
+  css += `${S} .p-cuadro{box-shadow:none;background:none;}${S} .p-cuadro::before{content:none;}`;
   css += `${S} .chip:not([aria-pressed="true"]),${S} .tab:not([aria-selected="true"]),${S} .input,${S} .stepper button,${S} .btn.off{background:${boton};}${S} .hp-bar{background:${estMezcla(e.cCaja, '#000000', .5)};}`;
   css += `${S} .p-lvbtn{background:radial-gradient(circle at 50% 30%,${estRgba(estMezcla(e.cCab, '#ffffff', .12), Math.max(e.opCab, 75))},${estRgba(estMezcla(e.cCab, '#000000', .45), Math.max(e.opCab, 75))});}`;
   const forma = { sua: [8, ''], rec: [2, ''], bis: [9, 'bevel'], esc: [9, 'scoop'], mue: [7, 'notch'] }[e.boton];
@@ -4501,17 +4501,18 @@ function estCss(e, S, url) {
     css += `${S} .p-stat.shield{background-image:${svg('shield')};}${S} .p-stat.hexa{background-image:${svg('hexa')};}`;
     css += `${S} .p-hp{border-image-source:${svg('hp')};}${S} .panel{border-image-source:${svg('panel')};}`;
     css += `${S} .p-head.framed{background:${pinta(EST_ESQ)},${cab};}`;
+    css += `${S} .p-cuadro{border:10px solid transparent;border-radius:0;border-image:${svg('panel')} 22 fill / 22px / 0 stretch;padding:8px;}`;
   } else if (EST_MARCO[e.borde]) {
     // marcos estilizados: el adorno es una border-image de 26 px que se repite por los lados; el recuadro es el fondo
     const bi = `border:3px solid transparent;border-radius:0;background-clip:padding-box;border-image:url("${pinta(EST_MARCO[e.borde])}") 32 / 26px / 0 round;`;
-    css += `${S} .panel,${S} .p-ab,${S} .p-stat,${S} .p-hp,${S} .p-stat.shield,${S} .p-stat.hexa{${bi}background-color:${caja};background-image:none;min-height:0;}`;
+    css += `${S} .panel,${S} .p-ab,${S} .p-stat,${S} .p-hp,${S} .p-stat.shield,${S} .p-stat.hexa,${S} .p-cuadro{${bi}background-color:${caja};background-image:none;min-height:0;}${S} .p-cuadro{padding:18px;}`;
     css += `${S} .panel{padding:20px 22px;}${S} .p-ab{padding:16px 6px 14px;}${S} .p-ab::before{content:none;}${S} .p-stat,${S} .p-stat.shield,${S} .p-stat.hexa{padding:14px 10px;}${S} .p-hp{padding:18px 20px;}`;
     css += `${S} .p-head.framed{${bi}background:${cab};background-clip:padding-box;box-shadow:none;padding:20px 26px;}`;
-    if (e.borde === 'arc') { const brillo = `0 0 14px ${estRgba(e.cBorde, 28)}`; css += `${S} .panel,${S} .p-ab,${S} .p-stat,${S} .p-hp,${S} .p-head.framed{box-shadow:${brillo};}`; }
+    if (e.borde === 'arc') { const brillo = `0 0 14px ${estRgba(e.cBorde, 28)}`; css += `${S} .p-cuadro,${S} .panel,${S} .p-ab,${S} .p-stat,${S} .p-hp,${S} .p-head.framed{box-shadow:${brillo};}`; }
   } else {
     const [w, tipo, r] = { sen: [1, 'solid', 10], dob: [4, 'double', 6], red: [2, 'solid', 20], pun: [2, 'dashed', 8], nin: [0, 'none', 10] }[e.borde];
     const caj = `border-image:none;background:${caja};border:${w}px ${tipo} ${e.cBorde};border-radius:${r}px;`;
-    css += `${S} .panel,${S} .p-ab,${S} .p-stat,${S} .p-hp{${caj}}`;
+    css += `${S} .panel,${S} .p-ab,${S} .p-stat,${S} .p-hp,${S} .p-cuadro{${caj}}${S} .p-cuadro{padding:10px;}`;
     css += `${S} .p-stat.shield,${S} .p-stat.hexa{${caj}min-height:0;padding:10px 8px;}`;
     css += `${S} .panel{padding:16px;}${S} .p-ab{padding:10px 4px 12px;}${S} .p-stat{padding:10px 6px;}${S} .p-hp{padding:12px 14px;}`;
     css += `${S} .p-head.framed{background:${cab};border:${Math.max(1, w)}px ${tipo === 'none' ? 'solid' : tipo} ${tipo === 'none' ? 'transparent' : e.cBorde};border-radius:${r}px;}`;
