@@ -872,6 +872,58 @@ button.cc-nom { background: none; border: 0; padding: 0; color: var(--fg); text-
   .opc-hero-txt { margin-top: -56px; padding: 0 16px 18px; }
   .opc-dl { grid-template-columns: 1fr; gap: 2px; } .opc-dl dd { margin-bottom: 8px; }
 }
+
+/* v57d · «Aprender más»: imagen de fondo, tinte sacado de la imagen, marco dorado doble y secciones a dos columnas */
+.opc-pag { --tinte: #2a1712; --claro: #fbf3e4; position: relative; isolation: isolate; border-radius: 14px; overflow: hidden; background-color: var(--tinte); border: 1px solid #000; transition: background-color .6s ease; }
+.opc-fondo { position: absolute; inset: 0 0 auto 0; height: min(72vw, 700px); z-index: -1; }
+.opc-fondo img { width: 100%; height: 100%; object-fit: cover; object-position: 70% 22%; display: block; }
+.opc-fondo::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--tinte) 82%, transparent) 0%, color-mix(in srgb, var(--tinte) 40%, transparent) 40%, transparent 68%),
+              linear-gradient(to bottom, color-mix(in srgb, var(--tinte) 22%, transparent) 0%, color-mix(in srgb, var(--tinte) 48%, transparent) 50%, var(--tinte) 97%); }
+.opc-marco { --esq: 28px; position: relative; margin: clamp(14px, 3.2vw, 34px); padding: clamp(22px, 3.6vw, 46px) clamp(18px, 4.2vw, 56px) clamp(26px, 4vw, 50px);
+  border: 2px solid var(--gold); outline: 1px solid color-mix(in srgb, var(--gold) 70%, transparent); outline-offset: -9px; box-shadow: 0 0 0 1px rgba(0,0,0,.35); }
+.opc-marco::before { content: ""; position: absolute; inset: -9px; border: 2px solid var(--gold); pointer-events: none;
+  -webkit-mask: conic-gradient(at var(--esq) var(--esq), #0000 75%, #000 0) 0 0 / calc(100% - var(--esq)) calc(100% - var(--esq));
+          mask: conic-gradient(at var(--esq) var(--esq), #0000 75%, #000 0) 0 0 / calc(100% - var(--esq)) calc(100% - var(--esq)); }
+.opc-marco::after { content: ""; position: absolute; left: 50%; top: -7px; width: 10px; height: 10px; background: var(--tinte); border: 2px solid var(--gold); transform: translateX(-50%) rotate(45deg); transition: background-color .6s ease; }
+.opc-cab { position: relative; display: flex; flex-direction: column; gap: 18px; min-height: min(42vw, 420px); }
+.opc-ico { width: 76px; height: 76px; color: var(--claro); filter: drop-shadow(0 2px 6px rgba(0,0,0,.65)); flex: none; }
+.opc-ico svg { width: 100%; height: 100%; display: block; }
+.opc-letra { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%; border: 2px solid var(--gold); font-family: var(--font-head); font-size: 2.2rem; font-weight: 700; color: var(--gold-hi); background: rgba(0,0,0,.3); }
+.opc-elegida { position: absolute; top: 4px; right: 0; font-family: var(--font-head); font-size: .74rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--claro); padding: 8px 20px; border: 1px solid var(--gold); border-radius: 999px; background: rgba(0,0,0,.38); }
+.opc-cab-txt { margin-top: auto; display: grid; gap: 12px; max-width: 640px; }
+.opc-pag .opc-src { font-size: .78rem; color: var(--claro); letter-spacing: .14em; opacity: .92; text-shadow: 0 1px 4px rgba(0,0,0,.7); }
+.opc-pag h2 { font-size: clamp(2.4rem, 7vw, 4.4rem); color: var(--claro); line-height: 1; letter-spacing: .01em; text-shadow: 0 2px 16px rgba(0,0,0,.55); }
+.opc-pag .opc-lema { font-family: var(--font-head); font-weight: 700; font-size: clamp(.95rem, 2.1vw, 1.14rem); line-height: 1.35; color: #f4e7cf; letter-spacing: .02em; text-shadow: 0 1px 6px rgba(0,0,0,.75); }
+.opc-pag .opc-tags span { font-size: .78rem; padding: 4px 13px; color: var(--claro); border-color: color-mix(in srgb, var(--tinte) 25%, #e9d7a8); background: color-mix(in srgb, var(--tinte) 72%, transparent); }
+.opc-cuerpo-det { margin-top: clamp(26px, 4vw, 44px); display: grid; gap: clamp(22px, 3vw, 34px); color: #f1e8d8; }
+.opc-fila { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: clamp(22px, 4vw, 60px); align-items: start; }
+.opc-secc { display: grid; gap: 8px; align-content: start; min-width: 0; }
+.opc-sobre { font-family: var(--font-head); font-size: .74rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #e6d6b8; opacity: .85; }
+.opc-secc h3 { font-size: clamp(1.4rem, 3vw, 1.95rem); color: var(--claro); letter-spacing: .01em; line-height: 1.12; margin-bottom: 4px; }
+.opc-secc .opc-lista li::marker { color: var(--claro); }
+.opc-secc .opc-rasgo + .opc-rasgo { border-top-color: color-mix(in srgb, var(--tinte) 40%, #c9b48c); }
+.opc-secc .opc-rasgo h4 { color: var(--gold-hi); }
+.opc-secc .opc-rasgo p { color: #e9dfcd; }
+.opc-secc .opc-dl dt { color: #ddcca9; }
+.opc-div { position: relative; height: 14px; background: linear-gradient(var(--gold), var(--gold)) center / 100% 1px no-repeat; }
+.opc-div::after { content: ""; position: absolute; left: 50%; top: 50%; width: 9px; height: 9px; background: var(--tinte); border: 1px solid var(--gold); transform: translate(-50%, -50%) rotate(45deg); transition: background-color .6s ease; }
+.opc-equipo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(22px, 4vw, 60px); align-items: center; }
+.opc-equipo.sin { grid-template-columns: minmax(0, 1fr); }
+.opc-equipo-img img { width: 100%; height: auto; display: block; }
+.opc-pag.sin .opc-cab { min-height: 0; }
+@media (max-width: 640px) {
+  .opc-fondo { height: 96vw; }
+  .opc-fondo::after { background: linear-gradient(to bottom, color-mix(in srgb, var(--tinte) 12%, transparent) 0%, color-mix(in srgb, var(--tinte) 34%, transparent) 48%, var(--tinte) 95%); }
+  .opc-fondo img { object-position: 72% 20%; }
+  .opc-marco { --esq: 18px; margin: 12px; padding: 18px 16px 24px; outline-offset: -7px; }
+  .opc-marco::before { inset: -7px; }
+  .opc-cab { min-height: 0; gap: 12px; }
+  .opc-pag:not(.sin) .opc-cab-txt { margin-top: 46vw; }
+  .opc-ico { width: 52px; height: 52px; }
+  .opc-elegida { font-size: .66rem; padding: 6px 13px; }
+  .opc-equipo { grid-template-columns: minmax(0, 1fr); }
+}
 /* ---------- tablero (VTT) ---------- */
 body.vt-on main { max-width: none; padding-top: 12px; padding-bottom: 12px; }
 body.vt-on footer.attr { display: none; }
@@ -2427,45 +2479,96 @@ function viewRapidaLista(tipo) {
 }
 const qDl = filas => `<dl class="opc-dl">${filas.filter(f => f && f[1]).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${v}</dd>`).join('')}</dl>`;
 const qRasgos = rs => (rs || []).map(([n, t]) => `<div class="opc-rasgo"><h4>${esc(n)}</h4><p>${esc(t)}</p></div>`).join('');
-const qPanel = (titulo, html) => html ? `<section class="panel opc-panel"><h3>${esc(titulo)}</h3>${html}</section>` : '';
-const qEquipo = o => { const e = (o.equipo || [])[0]; return e && e.items ? esc(e.items.map(x => (x.q > 1 ? x.q + ' × ' : '') + x.n).join(', ')) + (e.po ? ' y ' + e.po + ' po' : '') : ''; };
+const qSecc = (sobre, titulo, html) => html ? `<section class="opc-secc"><span class="opc-sobre">${esc(sobre)}</span><h3>${esc(titulo)}</h3>${html}</section>` : '';
+const qFila = (...xs) => { const s = xs.filter(Boolean); return s.length ? `<div class="opc-fila">${s.join('')}</div>` : ''; };
+const qBloques = bs => bs.filter(Boolean).join('<div class="opc-div" aria-hidden="true"></div>');
+const qLista = xs => xs && xs.length ? `<ul class="opc-lista">${xs.map(x => `<li>${x}</li>`).join('')}</ul>` : '';
+const qEquipoItems = o => { const e = (o.equipo || [])[0]; return e && e.items ? [...e.items.map(x => esc((x.q > 1 ? x.q + ' × ' : '') + x.n)), e.po ? e.po + ' po' : ''].filter(Boolean) : []; };
+const qEquipo = o => qEquipoItems(o).join(', ');
 const ARM_N = { ligeras: 'ligeras', medias: 'medias', pesadas: 'pesadas', escudos: 'escudos' };
 const HERR_ELIGE = { instrumento: 'instrumentos musicales', artesano: 'herramientas de artesano', juego: 'un juego', artesanoInstrumento: 'herramientas de artesano o un instrumento', artesanoJuegoLadron: 'herramientas de artesano, un juego o herramientas de ladrón' };
+function opcSrcClave(k) { if (!OPC_IMG) return ''; const f = OPC_IMG[k]; return f ? 'opc/' + f : ''; }
 function qDetalleClase(id, c) {
   const m = c.magia;
   const hab = c.hab ? `Elige ${c.hab.n} entre ${c.hab.de === 'todas' ? 'todas las habilidades' : esc(c.hab.de.join(', '))}` : '';
   const herr = [...(c.herrFijas || []).map(esc), c.herrElige ? `${c.herrElige.n === 1 ? 'Eliges 1' : 'Eliges ' + c.herrElige.n}: ${esc(HERR_ELIGE[c.herrElige.de] || c.herrElige.de)}` : ''].filter(Boolean).join('; ');
-  return qPanel('Cómo se juega', CL_JUEGO[id] ? `<ul class="opc-lista">${CL_JUEGO[id].map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '')
-    + qPanel('Rasgos de nivel 1', qRasgos(c.rasgos))
-    + qPanel('Competencias', qDl([['Puntos de golpe', `${c.dg} + tu modificador de Constitución a nivel 1`], ['Salvaciones', esc(c.salv.map(k => CN[k]).join(' y '))], ['Habilidades', hab], ['Armas', esc(c.armasTxt || '')], ['Armaduras', c.armaduras && c.armaduras.length ? esc(c.armaduras.map(x => ARM_N[x] || x).join(', ')) : 'Ninguna'], ['Herramientas', herr]]))
-    + (m ? qPanel('Magia', qDl([['Aptitud mágica', esc(CN[m.apt] || '')], ['Lista de conjuros', esc(m.lista || '')], ['Trucos', m.trucos ? String(m.trucos) : ''], ['Conjuros preparados', m.prep ? String(m.prep) : ''], ['Espacios de nivel 1', m.espacios ? String(m.espacios) : ''], ['Libro de conjuros', m.libro ? m.libro + ' conjuros' : '']])) : '')
-    + qPanel('Equipo inicial (opción A)', qEquipo(c) ? `<p>${qEquipo(c)}</p>` : '');
+  const eq = qEquipoItems(c), gimg = opcSrcClave('g-' + id);
+  return qBloques([
+    qFila(qSecc('Lo esencial de la clase', 'Cómo se juega', CL_JUEGO[id] ? qLista(CL_JUEGO[id].map(esc)) : ''),
+      qSecc('Rasgos de nivel 1', '¿Qué sabe hacer?', qRasgos(c.rasgos))),
+    qFila(qSecc('Competencias', '¿Qué domina?', qDl([['Puntos de golpe', `${c.dg} + tu modificador de Constitución a nivel 1`], ['Salvaciones', esc(c.salv.map(k => CN[k]).join(' y '))], ['Habilidades', hab], ['Armas', esc(c.armasTxt || '')], ['Armaduras', c.armaduras && c.armaduras.length ? esc(c.armaduras.map(x => ARM_N[x] || x).join(', ')) : 'Ninguna'], ['Herramientas', herr]])),
+      m ? qSecc('Magia', '¿Cómo lanza conjuros?', qDl([['Aptitud mágica', esc(CN[m.apt] || '')], ['Lista de conjuros', esc(m.lista || '')], ['Trucos', m.trucos ? String(m.trucos) : ''], ['Conjuros preparados', m.prep ? String(m.prep) : ''], ['Espacios de nivel 1', m.espacios ? String(m.espacios) : ''], ['Libro de conjuros', m.libro ? m.libro + ' conjuros' : '']])) : ''),
+    eq.length ? `<div class="opc-equipo${gimg ? '' : ' sin'}">${gimg ? `<div class="opc-equipo-img"><img src="${gimg}" alt="" loading="lazy" decoding="async"></div>` : ''}${qSecc('Equipo inicial (opción A)', '¿Qué lleva encima?', qLista(eq))}</div>` : ''
+  ]);
 }
 function qDetalleEspecie(id, e) {
   const mov = [e.volar && 'vuelo', e.nadar && 'nado', e.trepar && 'trepar'].filter(Boolean);
   const eli = (e.elige || []).map(x => [x.n, esc(Array.isArray(x.ops) ? x.ops.map(o => (o && o.n) || o).join(', ') : x.ops === 'todas' ? 'Cualquier habilidad' : String(x.ops || ''))]);
   const nv = e.nv ? Object.entries(e.nv).map(([n, xs]) => `nivel ${n}: ${xs.join(', ')}`).join('; ') : '';
-  return qPanel('Datos básicos', qDl([['Tipo de criatura', esc(e.tipo || 'Humanoide')], ['Tamaño', esc(e.tam)], ['Velocidad', metros(e.vel) + (mov.length ? ' (también ' + mov.join(', ') + ')' : '')], ['Visión en la oscuridad', e.vision ? metros(e.vision) : ''], ['Resistencias', e.res && e.res.length ? esc(e.res.join(', ')) : ''], ['Ataque natural', e.ataque ? esc(`${e.ataque.n}: ${e.ataque.dado} ${e.ataque.tipo}`) : ''], ['Idioma recomendado', esc(e.idiomaRec || '')]]))
-    + qPanel('Rasgos', qRasgos(e.rasgos))
-    + qPanel('Lo que eliges', eli.length ? qDl(eli) : '')
-    + qPanel('Magia de la especie', (e.trucos || []).length || nv ? qDl([['Trucos', esc((e.trucos || []).map(x => x.n || x).join(', '))], ['Conjuros', esc(nv)]]) : '');
+  return qBloques([
+    qFila(qSecc('Datos básicos', '¿Cómo es?', qDl([['Tipo de criatura', esc(e.tipo || 'Humanoide')], ['Tamaño', esc(e.tam)], ['Velocidad', metros(e.vel) + (mov.length ? ' (también ' + mov.join(', ') + ')' : '')], ['Visión en la oscuridad', e.vision ? metros(e.vision) : ''], ['Resistencias', e.res && e.res.length ? esc(e.res.join(', ')) : ''], ['Ataque natural', e.ataque ? esc(`${e.ataque.n}: ${e.ataque.dado} ${e.ataque.tipo}`) : ''], ['Idioma recomendado', esc(e.idiomaRec || '')]])),
+      qSecc('Rasgos de especie', '¿Qué dones tiene?', qRasgos(e.rasgos))),
+    qFila(qSecc('Lo que eliges', '¿Qué decides tú?', eli.length ? qDl(eli) : ''),
+      qSecc('Magia de la especie', '¿Qué magia conoce?', (e.trucos || []).length || nv ? qDl([['Trucos', esc((e.trucos || []).map(x => x.n || x).join(', '))], ['Conjuros', esc(nv)]]) : ''))
+  ]);
 }
 function qDetalleTrasfondo(id, t) {
   const herr = t.herr ? esc(t.herr) : t.herrElige ? 'Eliges ' + esc(HERR_ELIGE[t.herrElige] || t.herrElige) : '';
   const dotes = t.dotes ? t.dotes.map(x => DT[x]).filter(Boolean) : DT[t.dote] ? [DT[t.dote]] : [];
-  return qPanel('Lo que te da', qDl([['Características', esc(t.car.map(k => CN[k]).join(', ')) + ' <span class="muted small">(+2 y +1, o +1 a las tres)</span>'], ['Dote', esc(tfDoteTxt(t))], ['Habilidades', esc((t.hab || []).join(' y '))], ['Herramienta', herr], ['Idiomas', t.idiomas ? (t.idiomas === 1 ? '1 a tu elección' : t.idiomas + ' a tu elección') : ''], ['Equipo (opción A)', qEquipo(t)]]))
-    + qPanel(dotes.length > 1 ? 'Dotes posibles' : 'La dote', dotes.slice(0, 12).map(d => `<div class="opc-rasgo"><h4>${esc(d.n)}</h4><p>${esc(d.t || '')}</p></div>`).join(''))
-    + qPanel('Conjuros de la facultad', t.sp ? `<p>${esc(t.sp.join(', '))}</p>` : '');
+  return qBloques([
+    qFila(qSecc('Lo que te da', '¿Qué aporta?', qDl([['Características', esc(t.car.map(k => CN[k]).join(', ')) + ' <span class="small" style="opacity:.75">(+2 y +1, o +1 a las tres)</span>'], ['Dote', esc(tfDoteTxt(t))], ['Habilidades', esc((t.hab || []).join(' y '))], ['Herramienta', herr], ['Idiomas', t.idiomas ? (t.idiomas === 1 ? '1 a tu elección' : t.idiomas + ' a tu elección') : ''], ['Equipo (opción A)', qEquipo(t)]])),
+      qSecc(dotes.length > 1 ? 'Dotes posibles' : 'La dote', dotes.length > 1 ? '¿Qué dote puede ganar?' : '¿Qué dote gana?', dotes.slice(0, 12).map(d => `<div class="opc-rasgo"><h4>${esc(d.n)}</h4><p>${esc(d.t || '')}</p></div>`).join(''))),
+    t.sp ? qFila(qSecc('Conjuros de la facultad', '¿Qué conjuros aprende?', `<p>${esc(t.sp.join(', '))}</p>`)) : ''
+  ]);
 }
+// Tinte de la página: el tono que más abunda en los medios tonos de la imagen (sin brillos ni sombras), oscurecido.
+const OPC_TINTE = new Map();
+const TINTE_ES = { 'e-aasimar': 'hsl(44 46% 17%)', 'e-draconido': 'hsl(8 50% 17%)', 'e-elfo': 'hsl(150 30% 17%)', 'e-enano': 'hsl(22 46% 17%)', 'e-goliat': 'hsl(212 26% 17%)', 'e-mediano': 'hsl(88 36% 17%)', 'e-orco': 'hsl(14 40% 17%)', 'e-tiefling': 'hsl(350 50% 17%)', 'e-dhampir': 'hsl(282 26% 17%)', 'e-sangrebruja': 'hsl(108 30% 17%)', 'e-lupino': 'hsl(28 34% 17%)', 'e-renacido': 'hsl(262 16% 17%)', 'e-aarakocra': 'hsl(206 40% 17%)', 'e-centauro': 'hsl(98 32% 17%)', 'e-eladrin': 'hsl(322 34% 17%)', 'e-elfo-marino': 'hsl(188 48% 17%)', 'e-firbolg': 'hsl(122 30% 17%)', 'e-genasi-agua': 'hsl(199 48% 17%)', 'e-genasi-aire': 'hsl(205 30% 17%)', 'e-genasi-fuego': 'hsl(12 56% 17%)', 'e-genasi-tierra': 'hsl(36 40% 17%)', 'e-githyanki': 'hsl(224 46% 17%)', 'e-githzerai': 'hsl(180 30% 17%)', 'e-goblin': 'hsl(92 36% 17%)', 'e-hada': 'hsl(142 40% 17%)', 'e-hobgoblin': 'hsl(4 44% 17%)', 'e-hombre-lagarto': 'hsl(102 34% 17%)', 'e-kenku': 'hsl(238 16% 17%)', 'e-kobold': 'hsl(16 46% 17%)', 'e-liebren': 'hsl(80 34% 17%)', 'e-minotauro': 'hsl(16 40% 17%)', 'e-osgo': 'hsl(30 34% 17%)', 'e-satiro': 'hsl(100 34% 17%)', 'e-shadar-kai': 'hsl(250 18% 17%)', 'e-tabaxi': 'hsl(150 36% 17%)', 'e-tortoga': 'hsl(190 40% 17%)', 'e-triton': 'hsl(203 50% 17%)', 'e-yuan-ti': 'hsl(152 34% 17%)', 'e-buhonido': 'hsl(222 30% 17%)', 'e-dracthyr': 'hsl(14 46% 17%)', 'e-draenei': 'hsl(266 38% 17%)', 'e-terraneo': 'hsl(40 40% 17%)', 'e-elfo-azeroth': 'hsl(256 36% 17%)', 'e-renegado': 'hsl(118 18% 17%)', 'e-mecagnomo': 'hsl(200 30% 17%)', 'e-goblin-azeroth': 'hsl(94 40% 17%)', 'e-pandaren': 'hsl(130 30% 17%)', 'e-tauren': 'hsl(30 40% 17%)', 'e-trol': 'hsl(174 40% 17%)', 'e-vulpera': 'hsl(34 46% 17%)', 'e-huargen': 'hsl(222 20% 17%)' };
+const CL_TINTE = { artifice: 'hsl(192 40% 17%)', barbaro: 'hsl(6 52% 18%)', bardo: 'hsl(328 38% 18%)', brujo: 'hsl(272 36% 18%)', clerigo: 'hsl(40 44% 17%)', druida: 'hsl(78 44% 16%)', explorador: 'hsl(150 32% 15%)', guerrero: 'hsl(20 36% 17%)', hechicero: 'hsl(352 50% 18%)', mago: 'hsl(222 44% 19%)', monje: 'hsl(178 36% 15%)', paladin: 'hsl(46 50% 16%)', picaro: 'hsl(248 16% 16%)', pugilista: 'hsl(26 50% 17%)' };
+function opcTinte(img) {
+  const pag = img.closest('.opc-pag'); if (!pag || pag.dataset.tinte) return;
+  const clave = img.currentSrc || img.src; let t = OPC_TINTE.get(clave);
+  if (t === undefined) {
+    t = '';
+    try {
+      const N = 40, cv = document.createElement('canvas'); cv.width = cv.height = N;
+      const g = cv.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0, N, N);
+      const d = g.getImageData(0, 0, N, N).data, B = 24;
+      const peso = new Array(B).fill(0), sx = new Array(B).fill(0), sy = new Array(B).fill(0), ss = new Array(B).fill(0);
+      for (let i = 0; i < d.length; i += 4) {
+        const r = d[i] / 255, v = d[i + 1] / 255, b = d[i + 2] / 255, mx = Math.max(r, v, b), mn = Math.min(r, v, b), ch = mx - mn;
+        if (mx < .1 || mx > .82 || ch < .05) continue;
+        let h = mx === r ? ((v - b) / ch) % 6 : mx === v ? (b - r) / ch + 2 : (r - v) / ch + 4; h = (h * 60 + 360) % 360;
+        const s = (ch / mx) * (h >= 5 && h <= 55 ? .38 : 1), k = Math.floor(h / (360 / B)) % B, rad = h * Math.PI / 180;
+        peso[k] += s; ss[k] += s * s; sx[k] += Math.cos(rad) * s; sy[k] += Math.sin(rad) * s;
+      }
+      let mejor = 0, bk = -1;
+      for (let k = 0; k < B; k++) { const val = peso[(k + B - 1) % B] * .5 + peso[k] + peso[(k + 1) % B] * .5; if (val > mejor) { mejor = val; bk = k; } }
+      if (bk >= 0) {
+        const ks = [(bk + B - 1) % B, bk, (bk + 1) % B], W = ks.reduce((a, k) => a + peso[k], 0);
+        const h = (Math.atan2(ks.reduce((a, k) => a + sy[k], 0), ks.reduce((a, k) => a + sx[k], 0)) * 180 / Math.PI + 360) % 360;
+        const sat = ks.reduce((a, k) => a + ss[k], 0) / W;
+        t = `hsl(${Math.round(h)} ${Math.round(Math.min(52, Math.max(26, sat * 68)))}% 17%)`;
+      }
+    } catch (e) { t = ''; }
+    OPC_TINTE.set(clave, t);
+  }
+  if (t) pag.style.setProperty('--tinte', t);
+}
+if (typeof window !== 'undefined') window.forjaTinte = opcTinte;
 function viewRapidaDetalle(tipo, id) {
   const o = qObj(tipo)[id]; if (!o) return viewRapidaLista(tipo);
   const [sing, plural] = Q_TIPOS[tipo]; const on = ui.quickSel[tipo] === id;
   let cuerpo = '';
   try { cuerpo = tipo === 'clase' ? qDetalleClase(id, o) : tipo === 'especie' ? qDetalleEspecie(id, o) : qDetalleTrasfondo(id, o); } catch (e) { console.error(e); }
+  const src = opcSrc(tipo, id);
+  const ico = tipo === 'clase' && SEAL[id] ? SEAL[id] : `<span class="opc-letra">${esc(fold(o.n).charAt(0).toUpperCase())}</span>`;
   return `<div class="view">${qMigas([['Creación rápida', 'rapida'], [plural, 'rapida-' + tipo], [o.n, '']])}
-    <section class="opc-hero">${opcArte(tipo, id, o)}<div class="opc-hero-txt"><span class="opc-src">${esc(opcFuente(tipo, id, o))}</span><h2>${esc(o.n)}</h2><p class="opc-lema">${esc(opcLema(tipo, o))}</p>${qTags(opcTags(tipo, id, o))}
-      <div class="row"><button type="button" class="btn${on ? '' : ' primary'}" data-a="q-elige" data-k="${tipo}" data-v="${id}">${on ? sing + ' elegida ✓' : 'Elegir ' + (tipo === 'clase' ? 'esta clase' : tipo === 'especie' ? 'esta especie' : 'este trasfondo')}</button><a class="btn ghost" href="#rapida-${tipo}">Ver ${plural.toLowerCase()}</a></div></div></section>
-    <div class="opc-det">${cuerpo}</div></div>`;
+    <article class="opc-pag${src ? '' : ' sin'}"${(t => t ? ` data-tinte="1" style="--tinte:${t}"` : '')(tipo === 'clase' ? CL_TINTE[id] : tipo === 'especie' ? TINTE_ES['e-' + id.replace(/-mm$/, '')] : '')}>${src ? `<div class="opc-fondo"><img src="${src}" alt="" decoding="async" onload="forjaTinte(this)" onerror="this.closest('.opc-pag').classList.add('sin');this.parentNode.remove()"></div>` : ''}
+      <div class="opc-marco"><header class="opc-cab"><div class="opc-ico" aria-hidden="true">${ico}</div>${on ? `<span class="opc-elegida">${sing} elegida</span>` : ''}
+        <div class="opc-cab-txt"><span class="opc-src">${esc(opcFuente(tipo, id, o))}</span><h2>${esc(o.n)}</h2><p class="opc-lema">${esc(opcLema(tipo, o))}</p>${qTags(opcTags(tipo, id, o))}
+          <div class="row"><button type="button" class="btn${on ? '' : ' primary'}" data-a="q-elige" data-k="${tipo}" data-v="${id}">${on ? sing + ' elegida ✓' : 'Elegir ' + (tipo === 'clase' ? 'esta clase' : tipo === 'especie' ? 'esta especie' : 'este trasfondo')}</button><a class="btn ghost" href="#rapida-${tipo}">Ver ${plural.toLowerCase()}</a></div></div></header>
+        <div class="opc-cuerpo-det">${cuerpo}</div></div></article></div>`;
 }
 function qSlot(tipo) {
   const [sing] = Q_TIPOS[tipo]; const id = ui.quickSel[tipo]; const o = qObj(tipo)[id];
