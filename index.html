@@ -154,6 +154,51 @@ button.p-retrato:hover .p-retrato-ed, button.p-retrato:focus-visible .p-retrato-
 .ap-m-fila { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; align-items: stretch; padding-top: 6px; }
 .ap-muestra .p-ab .rb { display: inline-block; font-size: 1.4rem; font-weight: 700; color: var(--fg); border: 1.5px solid var(--gold); border-radius: 8px; padding: 0 8px; }
 .ap-muestra .p-stat.shield { min-height: 104px; }
+.ap-ctrl input[type=range] { width: 100%; height: 24px; padding: 0; border: 0; background: none; box-shadow: none; accent-color: var(--gold-hi); cursor: pointer; }
+.ap-ctrl .field b { color: var(--gold-hi); font-weight: 700; margin-left: 4px; }
+.ap-nota { margin: 6px 0 0; }
+.ap-muestra.sin-sello .p-head .seal { display: none; }
+.rec-caja.cuerpo { border-radius: 3px; }
+.rec-vista.cuerpo { width: 96px; height: 128px; border-radius: 4px; }
+/* cuadro de medio cuerpo con marco de pintura (modelos «Retrato arriba» y «Retrato en columna») */
+.play { --marco: #d6a23a; --marco-hi: #f2c75c; --marco-osc: #5a3d16; }
+.p-cuadro { position: relative; margin: 0; padding: 14px 14px 10px; align-self: start; border-radius: 3px; min-width: 0;
+  background: linear-gradient(145deg, var(--marco-hi), var(--marco) 24%, var(--marco-osc) 50%, var(--marco) 76%, var(--marco-hi));
+  box-shadow: 0 10px 26px rgba(0,0,0,.55), inset 0 0 0 1px rgba(255,255,255,.3), inset 0 0 0 4px var(--marco-osc), inset 0 0 0 5px var(--marco-hi); }
+.p-cuadro::before { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: 3px;
+  background: radial-gradient(circle at 7px 7px, var(--marco-hi) 2.4px, var(--marco-osc) 3.4px, transparent 4.4px),
+    radial-gradient(circle at calc(100% - 7px) 7px, var(--marco-hi) 2.4px, var(--marco-osc) 3.4px, transparent 4.4px),
+    radial-gradient(circle at 7px calc(100% - 7px), var(--marco-hi) 2.4px, var(--marco-osc) 3.4px, transparent 4.4px),
+    radial-gradient(circle at calc(100% - 7px) calc(100% - 7px), var(--marco-hi) 2.4px, var(--marco-osc) 3.4px, transparent 4.4px); }
+.p-lienzo { position: relative; display: block; width: 100%; aspect-ratio: 3 / 4; overflow: hidden; padding: 0; border: 0; border-radius: 1px; color: inherit; font: inherit; cursor: default;
+  background: radial-gradient(circle at 50% 35%, #2a1d18, #0d0907); box-shadow: 0 0 0 2px var(--marco-osc), 0 0 0 3px var(--marco-hi); }
+button.p-lienzo { cursor: pointer; }
+.p-lienzo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; display: block; }
+.p-lienzo::after { content: ""; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 24px rgba(0,0,0,.7); }
+.p-lienzo .p-retrato-ed { z-index: 1; right: 8px; bottom: 8px; }
+.p-cuadro-vacio { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 10px; padding: 14px; text-align: center; color: var(--muted); font-size: .8rem; }
+.p-cuadro figcaption { margin: 9px auto 0; width: fit-content; max-width: 100%; padding: 2px 14px; font-family: var(--font-head); font-size: .78rem; letter-spacing: .06em; color: #24160a; background: linear-gradient(var(--marco-hi), var(--marco)); border: 1px solid var(--marco-osc); border-radius: 2px; box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 2px 4px rgba(0,0,0,.4); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.play.mod-top .p-top { grid-template-columns: minmax(170px, 220px) minmax(0, 1.6fr) minmax(0, 1fr); }
+.play.mod-top .p-stats { grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); }
+.play.mod-top .p-top > .p-cuadro { grid-column: 1; grid-row: 1 / span 2; }
+.play.mod-top .p-abs { grid-column: 2 / -1; grid-row: 1; }
+.play.mod-top .p-stats { grid-column: 2; grid-row: 2; }
+.play.mod-top .p-hp { grid-column: 3; grid-row: 2; }
+.play.mod-col .p-cols > .p-cuadro { grid-column: 1 / 3; grid-row: 1; justify-self: center; width: min(100%, 380px); }
+.play.mod-col .p-cols > .p-col:not(.p-main) { grid-row: 2; }
+.play.mod-col .p-main { grid-column: 3; grid-row: 1 / span 2; }
+@media (max-width: 1100px) {
+  .play.mod-top .p-top { grid-template-columns: minmax(150px, 210px) minmax(0, 1fr); }
+  .play.mod-top .p-stats { grid-column: 2; grid-row: 2; }
+  .play.mod-top .p-hp { grid-column: 1 / -1; grid-row: 3; }
+  .play.mod-col .p-cols > .p-cuadro { grid-column: 1 / -1; }
+  .play.mod-col .p-main { grid-column: 1 / -1; grid-row: 3; }
+}
+@media (max-width: 760px) {
+  .play.mod-top .p-top { grid-template-columns: minmax(0, 1fr); }
+  .play.mod-top .p-top > .p-cuadro, .play.mod-col .p-cols > .p-cuadro { grid-column: 1; grid-row: auto; justify-self: center; width: min(100%, 300px); }
+  .play.mod-top .p-abs, .play.mod-top .p-stats, .play.mod-top .p-hp, .play.mod-col .p-cols > .p-col:not(.p-main), .play.mod-col .p-main { grid-column: 1; grid-row: auto; }
+}
 .rec-zona { display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-start; margin-top: 12px; }
 .rec-lienzo { position: relative; user-select: none; touch-action: none; background: #000; border: 1px solid var(--line, #3a2a20); }
 .rec-lienzo img { width: 100%; height: 100%; display: block; pointer-events: none; }
@@ -4151,12 +4196,12 @@ function viewPlay(ch) {
   const tabs = [['acciones', 'Acciones'], ['conjuros', 'Conjuros'], ['rasgos', 'Rasgos'], ['inventario', 'Inventario'], ['notas', 'Notas']].filter(t => t[0] !== 'conjuros' || P.spells.length);
   if (!tabs.find(t => t[0] === play.tab)) play.tab = 'acciones';
   const lvPend = c.ov ? 0 : lvMissing(c, n).length + spellMissing(c, n).length;
-  const est = estAplica(c);
-  return `<div class="view play${est ? ' est' : ''}">
+  const est = estAplica(c); const mod = estModelo(c);
+  return `<div class="view play${est ? ' est' : ''}${mod !== 'cla' ? ' mod-' + mod : ''}">
     ${play.ctx ? mesaStrip() : ''}<div class="row"${play.ctx ? ' hidden' : ''}><a class="btn sm ghost" href="#fichas">← Mis fichas</a><a class="btn sm ghost" href="#hoja-${esc(c.id)}">Hoja imprimible</a><button type="button" class="btn sm ghost" data-a="p-apariencia" title="Cambiar el fondo, los bordes y los colores de la ficha">Apariencia</button>${c.ov ? (impDoc(c) === 'PDF' ? '<button type="button" class="btn sm ghost" data-a="importar-pdf-ficha">Volver a importar el PDF</button>' : '<button type="button" class="btn sm ghost" data-a="importar-html">Volver a importar la ficha HTML</button>') : `<button type="button" class="btn sm ghost" data-a="editar" data-id="${esc(c.id)}">Editar</button>`}</div>
     ${c.ov ? `<p class="notice"><b>Ficha importada de tu ${impDoc(c)}</b> (${esc(new Date((c.importado && c.importado.fecha) || Date.now()).toLocaleDateString('es'))}). Usa los números de tu ${impDoc(c)}. Para subir o bajar de nivel pulsa el cuadro de nivel: los cambios se suman a esos números. ${play.ctx ? '' : '<button type="button" class="linkbtn" data-a="p-revisar">Revisar clase, dotes y conjuros gratis</button>'}</p>` : ''}
     <header class="p-head framed">
-      ${retratoCab(c, P)}
+      ${mod === 'cla' ? retratoCab(c, P) : ''}
       <div class="p-name"><h1>${esc(P.nombre)}</h1><p class="muted">${esc(P.sub)}</p>${lvPend ? `<p class="small" style="color:var(--red-hi)">Faltan ${lvPend} elecciones de nivel: complétalas con «Editar».</p>` : ''}</div>
       <div class="p-lv"><button type="button" class="p-lvbtn" data-a="p-lvup"${n >= 20 || (c.ov && !CL[c.clase]) ? ' disabled' : ''} title="${n >= 20 ? 'Nivel máximo' : c.ov && !CL[c.clase] ? 'Clase no reconocida: corrígela en «Revisar clase, dotes y conjuros gratis»' : 'Subir a nivel ' + (n + 1)}"><span class="lbl">Nivel</span><b>${n}</b><small>${n >= 20 ? 'máximo' : c.ov && !CL[c.clase] ? 'del PDF' : 'Subir ▲'}</small></button>${n > 1 && (!c.ov || CL[c.clase]) ? `<button type="button" class="linkbtn small" data-a="p-lvdown">Bajar a nivel ${n - 1}</button>` : ''}</div>
       <div class="p-rest">${play.ctx && play.ctx.modo === 'jugador' ? '<button type="button" class="btn sm off" disabled title="Solo el DM inicia los descansos">Descanso corto</button><button type="button" class="btn sm off" disabled title="Solo el DM inicia los descansos">Descanso largo</button>' : '<button type="button" class="btn sm" data-a="p-short">Descanso corto</button><button type="button" class="btn sm" data-a="p-long">Descanso largo</button>'}<button type="button" class="btn sm ghost" data-a="p-log">Historial</button></div>
@@ -4164,7 +4209,7 @@ function viewPlay(ch) {
     <div class="p-mode" role="group" aria-label="Próxima tirada de d20"><span class="flabel">Próxima tirada de d20</span>
       ${[['normal', 'Normal'], ['ventaja', 'Ventaja'], ['desventaja', 'Desventaja']].map(([m, l]) => `<button type="button" class="chip" data-a="p-mode" data-v="${m}" aria-pressed="${play.modo === m}">${l}</button>`).join('')}
       <span class="muted small">Pulsa cualquier número con borde dorado para tirar.</span>${diceChooser()}</div>
-    <section class="p-top">
+    <section class="p-top">${mod === 'top' ? cuadroRetrato(c, P) : ''}
       <div class="p-abs">${abil}</div>
       <div class="p-stats">
         <div class="p-stat"><span class="lbl">Bonif. competencia</span><b>+${S.pb}</b></div>
@@ -4181,7 +4226,7 @@ function viewPlay(ch) {
         ${death}
       </div>
     </section>
-    <section class="p-cols">
+    <section class="p-cols">${mod === 'col' ? cuadroRetrato(c, P) : ''}
       <div class="p-col">
         <div class="panel"><h3>Tiradas de salvación</h3><ul class="p-saves">${saves}</ul></div>
         <div class="panel"><h3>Sentidos</h3>${P.pasivas.map(([l, v]) => `<div class="p-pas"><b>${v}</b><span>${l}</span></div>`).join('')}${S.vision ? `<p class="small muted">Visión en la oscuridad ${metros(S.vision)}</p>` : ''}</div>
@@ -4295,17 +4340,27 @@ function retratoCab(c, P) {
   if (play.ctx) return `<span class="p-retrato${retratoOk(c.retrato) ? ' con' : ''}">${img}</span>`;
   return `<button type="button" class="p-retrato${retratoOk(c.retrato) ? ' con' : ''}" data-a="p-retrato" title="${retratoOk(c.retrato) ? 'Cambiar la imagen' : 'Poner una imagen de tu personaje'}" aria-label="${retratoOk(c.retrato) ? 'Cambiar la imagen' : 'Poner una imagen de tu personaje'}">${img}<span class="p-retrato-ed" aria-hidden="true">✎</span></button>`;
 }
-const RECORTE = { img: null, x: 0, y: 0, s: 0, W: 0, H: 0, arr: null };
+// cuadro de medio cuerpo (modelos «Retrato arriba» y «Retrato en columna»): c.retratoCuerpo, 3:4; si no hay, el retrato redondo
+function cuadroRetrato(c, P) {
+  const src = retratoOk(c.retratoCuerpo) ? c.retratoCuerpo : retratoOk(c.retrato) ? c.retrato : '';
+  const dentro = src ? `<img src="${src}" alt="Retrato de ${esc(P.nombre)}">` : `<span class="p-cuadro-vacio"><span class="seal lg">${P.seal}</span>${play.ctx ? '' : '<small>Pulsa para poner el retrato de medio cuerpo</small>'}</span>`;
+  const lienzo = play.ctx ? `<span class="p-lienzo">${dentro}</span>`
+    : `<button type="button" class="p-lienzo" data-a="p-retrato-cuerpo" title="Cambiar el retrato de medio cuerpo" aria-label="Cambiar el retrato de medio cuerpo">${dentro}<span class="p-retrato-ed" aria-hidden="true">✎</span></button>`;
+  return `<figure class="p-cuadro">${lienzo}<figcaption>${esc(P.nombre)}</figcaption></figure>`;
+}
+const RECORTE = { img: null, x: 0, y: 0, s: 0, W: 0, H: 0, arr: null, asp: 1, modo: 'cara' };
 function retratoSuelta() { const im = RECORTE.img; if (im && /^blob:/.test(im.src)) URL.revokeObjectURL(im.src); RECORTE.img = null; }
-function retratoAbre() {
+function retratoAbre(modo) {
   const c = play.ch; if (!c || play.ctx) return; retratoSuelta();
-  openModal(`<button type="button" class="btn sm ghost modal-close" data-a="cerrar">Cerrar ✕</button><h2>Imagen de ${esc(c.nombre || 'tu personaje')}</h2>
-    <p class="small muted">Elige una imagen y mueve el recuadro hasta la parte que quieres ver en la ficha. Cambia su tamaño con la barra o arrastrando la esquina.</p>
+  const cuerpo = modo === 'cuerpo'; RECORTE.modo = cuerpo ? 'cuerpo' : 'cara'; RECORTE.asp = cuerpo ? 3 / 4 : 1;
+  const tiene = retratoOk(cuerpo ? c.retratoCuerpo : c.retrato);
+  openModal(`<button type="button" class="btn sm ghost modal-close" data-a="cerrar">Cerrar ✕</button><h2>${cuerpo ? 'Retrato de medio cuerpo de ' : 'Imagen de '}${esc(c.nombre || 'tu personaje')}</h2>
+    <p class="small muted">${cuerpo ? 'Elige una imagen y encuadra a tu personaje de la cintura para arriba: es la pintura que se ve dentro del marco.' : 'Elige una imagen y mueve el recuadro hasta la parte que quieres ver en la ficha.'} Cambia su tamaño con la barra o arrastrando la esquina.</p>
     <label class="btn gold sm rec-file">Elegir imagen<input type="file" accept="image/*" data-a="rec-file" hidden></label>
-    <div class="rec-zona" id="rec-zona" hidden><div class="rec-lienzo" id="rec-lienzo"><img id="rec-img" alt="" draggable="false"><div class="rec-caja" id="rec-caja"><span class="rec-esq" data-esq="1"></span></div></div>
-      <div class="rec-lado"><span class="flabel">Así se verá</span><canvas id="rec-vista" width="120" height="120" class="rec-vista"></canvas>
+    <div class="rec-zona" id="rec-zona" hidden><div class="rec-lienzo" id="rec-lienzo"><img id="rec-img" alt="" draggable="false"><div class="rec-caja${cuerpo ? ' cuerpo' : ''}" id="rec-caja"><span class="rec-esq" data-esq="1"></span></div></div>
+      <div class="rec-lado"><span class="flabel">Así se verá</span><canvas id="rec-vista" width="${cuerpo ? 96 : 120}" height="${cuerpo ? 128 : 120}" class="rec-vista${cuerpo ? ' cuerpo' : ''}"></canvas>
       <label class="field"><span>Tamaño del recuadro</span><input type="range" min="10" max="100" value="80" data-a="rec-tam" aria-label="Tamaño del recuadro"></label></div></div>
-    <div class="row" style="margin-top:12px"><button type="button" class="btn primary" data-a="p-rec-guardar" disabled>Guardar imagen</button>${retratoOk(c.retrato) ? '<button type="button" class="btn ghost" data-a="p-rec-quitar">Quitar la imagen</button>' : ''}<button type="button" class="btn ghost" data-a="cerrar">Cancelar</button></div>`);
+    <div class="row" style="margin-top:12px"><button type="button" class="btn primary" data-a="p-rec-guardar" disabled>Guardar imagen</button>${tiene ? '<button type="button" class="btn ghost" data-a="p-rec-quitar">Quitar la imagen</button>' : ''}<button type="button" class="btn ghost" data-a="cerrar">Cancelar</button></div>`);
 }
 function retratoCarga(file) {
   if (!file || !/^image\//.test(file.type)) { toast('Ese archivo no es una imagen.'); return; }
@@ -4318,7 +4373,7 @@ function retratoCarga(file) {
     const k = Math.min(1, Math.max(220, max) / Math.max(im.naturalWidth, im.naturalHeight));
     RECORTE.W = Math.round(im.naturalWidth * k); RECORTE.H = Math.round(im.naturalHeight * k);
     const L = document.getElementById('rec-lienzo'); L.style.width = RECORTE.W + 'px'; L.style.height = RECORTE.H + 'px';
-    const lado = Math.min(RECORTE.W, RECORTE.H); RECORTE.s = Math.round(lado * 0.8); RECORTE.x = (RECORTE.W - RECORTE.s) / 2; RECORTE.y = (RECORTE.H - RECORTE.s) / 2;
+    const lado = Math.min(RECORTE.W, RECORTE.H * RECORTE.asp); RECORTE.s = Math.round(lado * 0.8); RECORTE.x = (RECORTE.W - RECORTE.s) / 2; RECORTE.y = (RECORTE.H - RECORTE.s / RECORTE.asp) / 2;
     const r = document.querySelector('[data-a="rec-tam"]'); if (r) r.value = 80;
     const g = document.querySelector('[data-a="p-rec-guardar"]'); if (g) g.disabled = false;
     retratoPinta();
@@ -4327,24 +4382,27 @@ function retratoCarga(file) {
   im.src = url;
 }
 function retratoPinta() {
-  const R = RECORTE; if (!R.img) return; const lado = Math.min(R.W, R.H);
-  R.s = Math.max(24, Math.min(lado, R.s)); R.x = Math.max(0, Math.min(R.W - R.s, R.x)); R.y = Math.max(0, Math.min(R.H - R.s, R.y));
+  const R = RECORTE; if (!R.img) return; const lado = Math.min(R.W, R.H * R.asp);
+  R.s = Math.max(24, Math.min(lado, R.s)); const h = R.s / R.asp;
+  R.x = Math.max(0, Math.min(R.W - R.s, R.x)); R.y = Math.max(0, Math.min(R.H - h, R.y));
   const b = document.getElementById('rec-caja'); if (!b) return;
-  Object.assign(b.style, { left: R.x + 'px', top: R.y + 'px', width: R.s + 'px', height: R.s + 'px' });
-  const v = document.getElementById('rec-vista'); if (v) { const k = R.img.naturalWidth / R.W; const x = v.getContext('2d'); x.clearRect(0, 0, v.width, v.height); x.drawImage(R.img, R.x * k, R.y * k, R.s * k, R.s * k, 0, 0, v.width, v.height); }
+  Object.assign(b.style, { left: R.x + 'px', top: R.y + 'px', width: R.s + 'px', height: h + 'px' });
+  const v = document.getElementById('rec-vista'); if (v) { const k = R.img.naturalWidth / R.W; const x = v.getContext('2d'); x.clearRect(0, 0, v.width, v.height); x.drawImage(R.img, R.x * k, R.y * k, R.s * k, h * k, 0, 0, v.width, v.height); }
 }
 function retratoGuarda() {
-  const R = RECORTE, c = play.ch; if (!R.img || !c) return; const k = R.img.naturalWidth / R.W;
-  const cv = document.createElement('canvas'); cv.width = cv.height = RETRATO_LADO; const x = cv.getContext('2d');
-  x.fillStyle = '#1d100c'; x.fillRect(0, 0, RETRATO_LADO, RETRATO_LADO); x.imageSmoothingQuality = 'high';
-  x.drawImage(R.img, R.x * k, R.y * k, R.s * k, R.s * k, 0, 0, RETRATO_LADO, RETRATO_LADO);
-  c.retrato = cv.toDataURL('image/jpeg', 0.86); URL.revokeObjectURL(R.img.src); R.img = null;
-  closeModal(true); playSaveSoon(); rerenderPlay(); toast('Imagen guardada en la ficha.');
+  const R = RECORTE, c = play.ch; if (!R.img || !c) return; const k = R.img.naturalWidth / R.W; const cuerpo = R.modo === 'cuerpo';
+  const W = cuerpo ? 480 : RETRATO_LADO, H = cuerpo ? 640 : RETRATO_LADO;
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d');
+  x.fillStyle = '#1d100c'; x.fillRect(0, 0, W, H); x.imageSmoothingQuality = 'high';
+  x.drawImage(R.img, R.x * k, R.y * k, R.s * k, R.s / R.asp * k, 0, 0, W, H);
+  let q = 0.86, url = cv.toDataURL('image/jpeg', q); while (url.length > 380000 && q > 0.4) { q -= 0.08; url = cv.toDataURL('image/jpeg', q); }
+  if (cuerpo) c.retratoCuerpo = url; else c.retrato = url; URL.revokeObjectURL(R.img.src); R.img = null;
+  closeModal(true); playSaveSoon(); rerenderPlay(); toast(cuerpo ? 'Retrato de medio cuerpo guardado en la ficha.' : 'Imagen guardada en la ficha.');
 }
 document.addEventListener('change', ev => { const t = ev.target; if (t && t.dataset && t.dataset.a === 'rec-file') retratoCarga(t.files && t.files[0]); });
 document.addEventListener('input', ev => {
   const t = ev.target; if (!t || !t.dataset || t.dataset.a !== 'rec-tam' || !RECORTE.img) return;
-  const R = RECORTE; const cx = R.x + R.s / 2, cy = R.y + R.s / 2; R.s = Math.round(Math.min(R.W, R.H) * (+t.value) / 100); R.x = cx - R.s / 2; R.y = cy - R.s / 2; retratoPinta();
+  const R = RECORTE; const cx = R.x + R.s / 2, cy = R.y + R.s / R.asp / 2; R.s = Math.round(Math.min(R.W, R.H * R.asp) * (+t.value) / 100); R.x = cx - R.s / 2; R.y = cy - R.s / R.asp / 2; retratoPinta();
 });
 // mover el recuadro (o agrandarlo desde la esquina) con ratón o dedo
 document.addEventListener('pointerdown', ev => {
@@ -4354,7 +4412,7 @@ document.addEventListener('pointerdown', ev => {
 });
 document.addEventListener('pointermove', ev => {
   const a = RECORTE.arr; if (!a) return; const dx = ev.clientX - a.px, dy = ev.clientY - a.py;
-  if (a.esq) { RECORTE.s = a.s + Math.max(dx, dy); RECORTE.x = a.x; RECORTE.y = a.y; const lado = Math.min(RECORTE.W - a.x, RECORTE.H - a.y); RECORTE.s = Math.min(RECORTE.s, lado); const r = document.querySelector('[data-a="rec-tam"]'); if (r) r.value = Math.round(RECORTE.s / Math.min(RECORTE.W, RECORTE.H) * 100); }
+  if (a.esq) { const A = RECORTE.asp; RECORTE.s = a.s + Math.max(dx, dy * A); RECORTE.x = a.x; RECORTE.y = a.y; const lado = Math.min(RECORTE.W - a.x, (RECORTE.H - a.y) * A); RECORTE.s = Math.min(RECORTE.s, lado); const r = document.querySelector('[data-a="rec-tam"]'); if (r) r.value = Math.round(RECORTE.s / Math.min(RECORTE.W, RECORTE.H * A) * 100); }
   else { RECORTE.x = a.x + dx; RECORTE.y = a.y + dy; }
   retratoPinta();
 });
@@ -4367,7 +4425,7 @@ function rerenderPlay() { if (!play.ch) return; const y = window.scrollY; $('#ma
 const EST_SVG = {"ab": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60' width='60' height='60'%3E%3Cpath d='M8.2 1.2H51.8A7 7 0 0 0 58.8 8.2V51.8A7 7 0 0 0 51.8 58.8H8.2A7 7 0 0 0 1.2 51.8V8.2A7 7 0 0 0 8.2 1.2Z' fill='{F}' fill-opacity='{A}' stroke='{B}' stroke-width='1.5'/%3E%3Cpath d='M11.78 5.7H48.22A11.5 11.5 0 0 0 54.3 11.78V48.22A11.5 11.5 0 0 0 48.22 54.3H11.78A11.5 11.5 0 0 0 5.7 48.22V11.78A11.5 11.5 0 0 0 11.78 5.7Z' fill='none' stroke='{B}' stroke-opacity='.4' stroke-width='1'/%3E%3Cpath d='M3.7 1.6L5.8 3.7L3.7 5.8L1.6 3.7Z' fill='{B}'/%3E%3Cpath d='M56.3 1.6L58.4 3.7L56.3 5.8L54.2 3.7Z' fill='{B}'/%3E%3Cpath d='M3.7 54.2L5.8 56.3L3.7 58.4L1.6 56.3Z' fill='{B}'/%3E%3Cpath d='M56.3 54.2L58.4 56.3L56.3 58.4L54.2 56.3Z' fill='{B}'/%3E%3C/svg%3E", "stat": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60' width='60' height='60'%3E%3Cpath d='M8 1H52L59 8V52L52 59H8L1 52V8Z' fill='{F}' fill-opacity='{A}' stroke='{O}' stroke-width='1.2'/%3E%3Cpath d='M10.1 4.5H49.9L55.5 10.1V49.9L49.9 55.5H10.1L4.5 49.9V10.1Z' fill='none' stroke='{B}' stroke-opacity='.28' stroke-width='1'/%3E%3Cpath d='M1 8L8 1M52 1L59 8M59 52L52 59M8 59L1 52' stroke='{B}' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E", "shield": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 120' preserveAspectRatio='none'%3E%3Cpath d='M4 6H96V52C96 84 76 104 50 116C24 104 4 84 4 52Z' fill='{F}' fill-opacity='{A}' stroke='{B}' stroke-width='2' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M10 12H90V52C90 80 72 98 50 108C28 98 10 80 10 52Z' fill='none' stroke='{B}' stroke-opacity='.4' stroke-width='1' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M4 6H96' stroke='{H}' stroke-width='3' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E", "hexa": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M13 3H87L98 50L87 97H13L2 50Z' fill='{F}' fill-opacity='{A}' stroke='{B}' stroke-width='1.6' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M17 9H83L92 50L83 91H17L8 50Z' fill='none' stroke='{B}' stroke-opacity='.35' stroke-width='1' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E", "hp": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60' width='60' height='60'%3E%3Cpath d='M10 1H50L59 10V50L50 59H10L1 50V10Z' fill='{F}' fill-opacity='{A}' stroke='%23a8231b' stroke-width='1.8'/%3E%3Cpath d='M12.4 5H47.6L55 12.4V47.6L47.6 55H12.4L5 47.6V12.4Z' fill='none' stroke='{B}' stroke-opacity='.45' stroke-width='1'/%3E%3Cpath d='M4.4 2.2L6.6 4.4L4.4 6.6L2.2 4.4Z' fill='%23d33a2c'/%3E%3Cpath d='M55.6 2.2L57.8 4.4L55.6 6.6L53.4 4.4Z' fill='%23d33a2c'/%3E%3Cpath d='M4.4 53.4L6.6 55.6L4.4 57.8L2.2 55.6Z' fill='%23d33a2c'/%3E%3Cpath d='M55.6 53.4L57.8 55.6L55.6 57.8L53.4 55.6Z' fill='%23d33a2c'/%3E%3C/svg%3E", "panel": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80' width='80' height='80'%3E%3Cpath d='M5.8 0.8H74.2L79.2 5.8V74.2L74.2 79.2H5.8L0.8 74.2V5.8Z' fill='{F}' fill-opacity='{A}' stroke='{O}' stroke-width='1.1'/%3E%3Cpath d='M3.2 18V8L8 3.2H18' fill='none' stroke='{B}' stroke-width='1.6' stroke-linecap='round'/%3E%3Cpath d='M9.6 7.7L11.5 9.6L9.6 11.5L7.7 9.6Z' fill='{H}'/%3E%3Cpath d='M76.8 18V8L72 3.2H62' fill='none' stroke='{B}' stroke-width='1.6' stroke-linecap='round'/%3E%3Cpath d='M70.4 7.7L72.3 9.6L70.4 11.5L68.5 9.6Z' fill='{H}'/%3E%3Cpath d='M3.2 62V72L8 76.8H18' fill='none' stroke='{B}' stroke-width='1.6' stroke-linecap='round'/%3E%3Cpath d='M9.6 68.5L11.5 70.4L9.6 72.3L7.7 70.4Z' fill='{H}'/%3E%3Cpath d='M76.8 62V72L72 76.8H62' fill='none' stroke='{B}' stroke-width='1.6' stroke-linecap='round'/%3E%3Cpath d='M70.4 68.5L72.3 70.4L70.4 72.3L68.5 70.4Z' fill='{H}'/%3E%3C/svg%3E"};
 const EST_ESQ = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cg transform=''%3E%3Cpath d='M2 26V10c0-5 3-8 8-8h16' fill='none' stroke='{B}' stroke-width='1.4' stroke-linecap='round'/%3E%3Cpath d='M6 26V12c0-3 2-6 6-6h14' fill='none' stroke='{B}' stroke-width='.9' stroke-linecap='round' opacity='.7'/%3E%3Cpath d='M10 10l3 3-3 3-3-3z' fill='{H}'/%3E%3C/g%3E%3C/svg%3E\") left 6px top 6px / 22px 22px no-repeat, url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cg transform='translate(28 0) scale(-1 1)'%3E%3Cpath d='M2 26V10c0-5 3-8 8-8h16' fill='none' stroke='{B}' stroke-width='1.4' stroke-linecap='round'/%3E%3Cpath d='M6 26V12c0-3 2-6 6-6h14' fill='none' stroke='{B}' stroke-width='.9' stroke-linecap='round' opacity='.7'/%3E%3Cpath d='M10 10l3 3-3 3-3-3z' fill='{H}'/%3E%3C/g%3E%3C/svg%3E\") right 6px top 6px / 22px 22px no-repeat, url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cg transform='translate(0 28) scale(1 -1)'%3E%3Cpath d='M2 26V10c0-5 3-8 8-8h16' fill='none' stroke='{B}' stroke-width='1.4' stroke-linecap='round'/%3E%3Cpath d='M6 26V12c0-3 2-6 6-6h14' fill='none' stroke='{B}' stroke-width='.9' stroke-linecap='round' opacity='.7'/%3E%3Cpath d='M10 10l3 3-3 3-3-3z' fill='{H}'/%3E%3C/g%3E%3C/svg%3E\") left 6px bottom 6px / 22px 22px no-repeat, url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cg transform='translate(28 28) scale(-1 -1)'%3E%3Cpath d='M2 26V10c0-5 3-8 8-8h16' fill='none' stroke='{B}' stroke-width='1.4' stroke-linecap='round'/%3E%3Cpath d='M6 26V12c0-3 2-6 6-6h14' fill='none' stroke='{B}' stroke-width='.9' stroke-linecap='round' opacity='.7'/%3E%3Cpath d='M10 10l3 3-3 3-3-3z' fill='{H}'/%3E%3C/g%3E%3C/svg%3E\") right 6px bottom 6px / 22px 22px no-repeat";
 const EST_MARCO = {"nob": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128' width='128' height='128'%3E%3Cg transform='rotate(0 64 64)'%3E%3Cpath d='M0 3H128' stroke='{B}' stroke-width='1.8'/%3E%3Cpath d='M0 9.5H128' stroke='{B}' stroke-width='.9' stroke-opacity='.6'/%3E%3Cpath d='M64 2.4L67.8 6.25L64 10.1L60.2 6.25Z' fill='{H}'/%3E%3Ccircle cx='48' cy='6.25' r='1.2' fill='{B}'/%3E%3Ccircle cx='80' cy='6.25' r='1.2' fill='{B}'/%3E%3C/g%3E%3Cg transform='rotate(90 64 64)'%3E%3Cpath d='M0 3H128' stroke='{B}' stroke-width='1.8'/%3E%3Cpath d='M0 9.5H128' stroke='{B}' stroke-width='.9' stroke-opacity='.6'/%3E%3Cpath d='M64 2.4L67.8 6.25L64 10.1L60.2 6.25Z' fill='{H}'/%3E%3Ccircle cx='48' cy='6.25' r='1.2' fill='{B}'/%3E%3Ccircle cx='80' cy='6.25' r='1.2' fill='{B}'/%3E%3C/g%3E%3Cg transform='rotate(180 64 64)'%3E%3Cpath d='M0 3H128' stroke='{B}' stroke-width='1.8'/%3E%3Cpath d='M0 9.5H128' stroke='{B}' stroke-width='.9' stroke-opacity='.6'/%3E%3Cpath d='M64 2.4L67.8 6.25L64 10.1L60.2 6.25Z' fill='{H}'/%3E%3Ccircle cx='48' cy='6.25' r='1.2' fill='{B}'/%3E%3Ccircle cx='80' cy='6.25' r='1.2' fill='{B}'/%3E%3C/g%3E%3Cg transform='rotate(270 64 64)'%3E%3Cpath d='M0 3H128' stroke='{B}' stroke-width='1.8'/%3E%3Cpath d='M0 9.5H128' stroke='{B}' stroke-width='.9' stroke-opacity='.6'/%3E%3Cpath d='M64 2.4L67.8 6.25L64 10.1L60.2 6.25Z' fill='{H}'/%3E%3Ccircle cx='48' cy='6.25' r='1.2' fill='{B}'/%3E%3Ccircle cx='80' cy='6.25' r='1.2' fill='{B}'/%3E%3C/g%3E%3Cg transform='rotate(0 64 64)'%3E%3Cpath d='M9.5 9.5C15 10 19 14 21 21C14 19 10 15 9.5 9.5Z' fill='{B}' fill-opacity='.9'/%3E%3Cpath d='M14 9.5C20 9.5 24 12 24 15.5C24 18 21 18.5 20.5 16.5M9.5 14C9.5 20 12 24 15.5 24C18 24 18.5 21 16.5 20.5' fill='none' stroke='{H}' stroke-width='1.1' stroke-linecap='round'/%3E%3Ccircle cx='6.25' cy='6.25' r='5.4' fill='{F}' stroke='{B}' stroke-width='1.4'/%3E%3Ccircle cx='6.25' cy='6.25' r='2.2' fill='{H}'/%3E%3C/g%3E%3Cg transform='rotate(90 64 64)'%3E%3Cpath d='M9.5 9.5C15 10 19 14 21 21C14 19 10 15 9.5 9.5Z' fill='{B}' fill-opacity='.9'/%3E%3Cpath d='M14 9.5C20 9.5 24 12 24 15.5C24 18 21 18.5 20.5 16.5M9.5 14C9.5 20 12 24 15.5 24C18 24 18.5 21 16.5 20.5' fill='none' stroke='{H}' stroke-width='1.1' stroke-linecap='round'/%3E%3Ccircle cx='6.25' cy='6.25' r='5.4' fill='{F}' stroke='{B}' stroke-width='1.4'/%3E%3Ccircle cx='6.25' cy='6.25' r='2.2' fill='{H}'/%3E%3C/g%3E%3Cg transform='rotate(180 64 64)'%3E%3Cpath d='M9.5 9.5C15 10 19 14 21 21C14 19 10 15 9.5 9.5Z' fill='{B}' fill-opacity='.9'/%3E%3Cpath d='M14 9.5C20 9.5 24 12 24 15.5C24 18 21 18.5 20.5 16.5M9.5 14C9.5 20 12 24 15.5 24C18 24 18.5 21 16.5 20.5' fill='none' stroke='{H}' stroke-width='1.1' stroke-linecap='round'/%3E%3Ccircle cx='6.25' cy='6.25' r='5.4' fill='{F}' stroke='{B}' stroke-width='1.4'/%3E%3Ccircle cx='6.25' cy='6.25' r='2.2' fill='{H}'/%3E%3C/g%3E%3Cg transform='rotate(270 64 64)'%3E%3Cpath d='M9.5 9.5C15 10 19 14 21 21C14 19 10 15 9.5 9.5Z' fill='{B}' fill-opacity='.9'/%3E%3Cpath d='M14 9.5C20 9.5 24 12 24 15.5C24 18 21 18.5 20.5 16.5M9.5 14C9.5 20 12 24 15.5 24C18 24 18.5 21 16.5 20.5' fill='none' stroke='{H}' stroke-width='1.1' stroke-linecap='round'/%3E%3Ccircle cx='6.25' cy='6.25' r='5.4' fill='{F}' stroke='{B}' stroke-width='1.4'/%3E%3Ccircle cx='6.25' cy='6.25' r='2.2' fill='{H}'/%3E%3C/g%3E%3C/svg%3E", "arc": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128' width='128' height='128'%3E%3Cg transform='rotate(0 64 64)'%3E%3Cpath d='M0 3H128' stroke='{B}' stroke-width='1.2'/%3E%3Cpath d='M0 9H128' stroke='{H}' stroke-width='1' stroke-dasharray='1 3' stroke-linecap='round' stroke-opacity='.85'/%3E%3Cpath d='M55 6H60M68 6H73' stroke='{B}' stroke-width='.9'/%3E%3Ccircle cx='64' cy='6' r='2.4' fill='{F}' stroke='{H}' stroke-width='.9'/%3E%3Cpath d='M42 3.8L44 8.2L46 3.8M82 8.2L84 3.8L86 8.2' fill='none' stroke='{B}' stroke-width='.8' stroke-opacity='.85'/%3E%3C/g%3E%3Cg transform='rotate(90 64 64)'%3E%3Cpath d='M0 3H128' stroke='{B}' stroke-width='1.2'/%3E%3Cpath d='M0 9H128' stroke='{H}' stroke-width='1' stroke-dasharray='1 3' stroke-linecap='round' stroke-opacity='.85'/%3E%3Cpath d='M55 6H60M68 6H73' stroke='{B}' stroke-width='.9'/%3E%3Ccircle cx='64' cy='6' r='2.4' fill='{F}' stroke='{H}' stroke-width='.9'/%3E%3Cpath d='M42 3.8L44 8.2L46 3.8M82 8.2L84 3.8L86 8.2' fill='none' stroke='{B}' stroke-width='.8' stroke-opacity='.85'/%3E%3C/g%3E%3Cg transform='rotate(180 64 64)'%3E%3Cpath d='M0 3H128' stroke='{B}' stroke-width='1.2'/%3E%3Cpath d='M0 9H128' stroke='{H}' stroke-width='1' stroke-dasharray='1 3' stroke-linecap='round' stroke-opacity='.85'/%3E%3Cpath d='M55 6H60M68 6H73' stroke='{B}' stroke-width='.9'/%3E%3Ccircle cx='64' cy='6' r='2.4' fill='{F}' stroke='{H}' stroke-width='.9'/%3E%3Cpath d='M42 3.8L44 8.2L46 3.8M82 8.2L84 3.8L86 8.2' fill='none' stroke='{B}' stroke-width='.8' stroke-opacity='.85'/%3E%3C/g%3E%3Cg transform='rotate(270 64 64)'%3E%3Cpath d='M0 3H128' stroke='{B}' stroke-width='1.2'/%3E%3Cpath d='M0 9H128' stroke='{H}' stroke-width='1' stroke-dasharray='1 3' stroke-linecap='round' stroke-opacity='.85'/%3E%3Cpath d='M55 6H60M68 6H73' stroke='{B}' stroke-width='.9'/%3E%3Ccircle cx='64' cy='6' r='2.4' fill='{F}' stroke='{H}' stroke-width='.9'/%3E%3Cpath d='M42 3.8L44 8.2L46 3.8M82 8.2L84 3.8L86 8.2' fill='none' stroke='{B}' stroke-width='.8' stroke-opacity='.85'/%3E%3C/g%3E%3Cg transform='rotate(0 64 64)'%3E%3Ccircle cx='9' cy='9' r='7.5' fill='{F}' stroke='{B}' stroke-width='1.2'/%3E%3Ccircle cx='9' cy='9' r='5' fill='none' stroke='{H}' stroke-width='.6' stroke-opacity='.7'/%3E%3Cpath d='M9 3.5L10.4 7.6L14.5 9L10.4 10.4L9 14.5L7.6 10.4L3.5 9L7.6 7.6Z' fill='{H}'/%3E%3Ccircle cx='20' cy='5' r='1' fill='{H}'/%3E%3Ccircle cx='5' cy='20' r='1' fill='{H}'/%3E%3Ccircle cx='17' cy='17' r='.9' fill='{B}'/%3E%3C/g%3E%3Cg transform='rotate(90 64 64)'%3E%3Ccircle cx='9' cy='9' r='7.5' fill='{F}' stroke='{B}' stroke-width='1.2'/%3E%3Ccircle cx='9' cy='9' r='5' fill='none' stroke='{H}' stroke-width='.6' stroke-opacity='.7'/%3E%3Cpath d='M9 3.5L10.4 7.6L14.5 9L10.4 10.4L9 14.5L7.6 10.4L3.5 9L7.6 7.6Z' fill='{H}'/%3E%3Ccircle cx='20' cy='5' r='1' fill='{H}'/%3E%3Ccircle cx='5' cy='20' r='1' fill='{H}'/%3E%3Ccircle cx='17' cy='17' r='.9' fill='{B}'/%3E%3C/g%3E%3Cg transform='rotate(180 64 64)'%3E%3Ccircle cx='9' cy='9' r='7.5' fill='{F}' stroke='{B}' stroke-width='1.2'/%3E%3Ccircle cx='9' cy='9' r='5' fill='none' stroke='{H}' stroke-width='.6' stroke-opacity='.7'/%3E%3Cpath d='M9 3.5L10.4 7.6L14.5 9L10.4 10.4L9 14.5L7.6 10.4L3.5 9L7.6 7.6Z' fill='{H}'/%3E%3Ccircle cx='20' cy='5' r='1' fill='{H}'/%3E%3Ccircle cx='5' cy='20' r='1' fill='{H}'/%3E%3Ccircle cx='17' cy='17' r='.9' fill='{B}'/%3E%3C/g%3E%3Cg transform='rotate(270 64 64)'%3E%3Ccircle cx='9' cy='9' r='7.5' fill='{F}' stroke='{B}' stroke-width='1.2'/%3E%3Ccircle cx='9' cy='9' r='5' fill='none' stroke='{H}' stroke-width='.6' stroke-opacity='.7'/%3E%3Cpath d='M9 3.5L10.4 7.6L14.5 9L10.4 10.4L9 14.5L7.6 10.4L3.5 9L7.6 7.6Z' fill='{H}'/%3E%3Ccircle cx='20' cy='5' r='1' fill='{H}'/%3E%3Ccircle cx='5' cy='20' r='1' fill='{H}'/%3E%3Ccircle cx='17' cy='17' r='.9' fill='{B}'/%3E%3C/g%3E%3C/svg%3E", "bar": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128' width='128' height='128'%3E%3Cg transform='rotate(0 64 64)'%3E%3Cpath d='M0 4.2L10 3.2L20 4.6L32 3.6L42 4.8L52 3L64 4.4L76 3.2L86 4.9L96 3.6L108 4.5L118 3.3L128 4.2L128 8.8L118 9.7L108 8.6L96 9.2L86 8.1L76 9.5L64 8.4L52 9.8L42 8L32 9.2L20 8.2L10 9.6L0 8.8Z' fill='{B}'/%3E%3Cpath d='M44 9L48 15.5L52 9ZM76 9L80 15.5L84 9Z' fill='{B}'/%3E%3Ccircle cx='64' cy='13' r='1.4' fill='{H}'/%3E%3C/g%3E%3Cg transform='rotate(90 64 64)'%3E%3Cpath d='M0 4.2L10 3.2L20 4.6L32 3.6L42 4.8L52 3L64 4.4L76 3.2L86 4.9L96 3.6L108 4.5L118 3.3L128 4.2L128 8.8L118 9.7L108 8.6L96 9.2L86 8.1L76 9.5L64 8.4L52 9.8L42 8L32 9.2L20 8.2L10 9.6L0 8.8Z' fill='{B}'/%3E%3Cpath d='M44 9L48 15.5L52 9ZM76 9L80 15.5L84 9Z' fill='{B}'/%3E%3Ccircle cx='64' cy='13' r='1.4' fill='{H}'/%3E%3C/g%3E%3Cg transform='rotate(180 64 64)'%3E%3Cpath d='M0 4.2L10 3.2L20 4.6L32 3.6L42 4.8L52 3L64 4.4L76 3.2L86 4.9L96 3.6L108 4.5L118 3.3L128 4.2L128 8.8L118 9.7L108 8.6L96 9.2L86 8.1L76 9.5L64 8.4L52 9.8L42 8L32 9.2L20 8.2L10 9.6L0 8.8Z' fill='{B}'/%3E%3Cpath d='M44 9L48 15.5L52 9ZM76 9L80 15.5L84 9Z' fill='{B}'/%3E%3Ccircle cx='64' cy='13' r='1.4' fill='{H}'/%3E%3C/g%3E%3Cg transform='rotate(270 64 64)'%3E%3Cpath d='M0 4.2L10 3.2L20 4.6L32 3.6L42 4.8L52 3L64 4.4L76 3.2L86 4.9L96 3.6L108 4.5L118 3.3L128 4.2L128 8.8L118 9.7L108 8.6L96 9.2L86 8.1L76 9.5L64 8.4L52 9.8L42 8L32 9.2L20 8.2L10 9.6L0 8.8Z' fill='{B}'/%3E%3Cpath d='M44 9L48 15.5L52 9ZM76 9L80 15.5L84 9Z' fill='{B}'/%3E%3Ccircle cx='64' cy='13' r='1.4' fill='{H}'/%3E%3C/g%3E%3Cg transform='rotate(0 64 64)'%3E%3Cpath d='M2 7C1 3 5 1 9 2C13 3 15 6 13 10C11 14 6 14 4 12C2.5 10.5 2.5 9 2 7Z' fill='{B}'/%3E%3Ccircle cx='8' cy='7.5' r='2' fill='{F}'/%3E%3Cpath d='M12 19L19 12M15 22L22 15M18 25L25 18' stroke='{H}' stroke-width='1.6' stroke-linecap='round'/%3E%3C/g%3E%3Cg transform='rotate(90 64 64)'%3E%3Cpath d='M2 7C1 3 5 1 9 2C13 3 15 6 13 10C11 14 6 14 4 12C2.5 10.5 2.5 9 2 7Z' fill='{B}'/%3E%3Ccircle cx='8' cy='7.5' r='2' fill='{F}'/%3E%3Cpath d='M12 19L19 12M15 22L22 15M18 25L25 18' stroke='{H}' stroke-width='1.6' stroke-linecap='round'/%3E%3C/g%3E%3Cg transform='rotate(180 64 64)'%3E%3Cpath d='M2 7C1 3 5 1 9 2C13 3 15 6 13 10C11 14 6 14 4 12C2.5 10.5 2.5 9 2 7Z' fill='{B}'/%3E%3Ccircle cx='8' cy='7.5' r='2' fill='{F}'/%3E%3Cpath d='M12 19L19 12M15 22L22 15M18 25L25 18' stroke='{H}' stroke-width='1.6' stroke-linecap='round'/%3E%3C/g%3E%3Cg transform='rotate(270 64 64)'%3E%3Cpath d='M2 7C1 3 5 1 9 2C13 3 15 6 13 10C11 14 6 14 4 12C2.5 10.5 2.5 9 2 7Z' fill='{B}'/%3E%3Ccircle cx='8' cy='7.5' r='2' fill='{F}'/%3E%3Cpath d='M12 19L19 12M15 22L22 15M18 25L25 18' stroke='{H}' stroke-width='1.6' stroke-linecap='round'/%3E%3C/g%3E%3C/svg%3E"};
-const EST_DEF = { fondo: 'no', color: '#24140f', img: 0, velo: 45, borde: 'orn', cBorde: '#d6a23a', cCaja: '#19110f', cCab: '#1d100c', op: 100, cAcento: '#d6a23a' };
+const EST_DEF = { fondo: 'no', color: '#24140f', img: 0, velo: 45, borde: 'orn', cBorde: '#d6a23a', cCaja: '#19110f', cCab: '#1d100c', op: 100, opCab: 100, cAcento: '#d6a23a', modelo: 'cla', boton: 'pil' };
 const EST_TEMAS = [
   ['Clásico', { borde: 'orn' }],
   ['Noble', { color: '#1a0f24', cBorde: '#e0b84a', cCaja: '#1c1226', cCab: '#2a1838', cAcento: '#f5d77a', borde: 'nob' }],
@@ -4379,6 +4437,9 @@ const EST_TEMAS = [
   ['Pergamino', { color: '#3b2b19', cBorde: '#c9a36a', cCaja: '#2a1e12', cCab: '#3a2915', cAcento: '#f0d9a8', borde: 'dob' }],
 ];
 const EST_BORDES = [['orn', 'Ornamentado'], ['nob', 'Noble'], ['arc', 'Arcano'], ['bar', 'Bárbaro'], ['sen', 'Sencillo'], ['dob', 'Doble'], ['red', 'Redondeado'], ['pun', 'Punteado'], ['nin', 'Sin bordes']];
+const EST_MODELOS = [['cla', 'Clásica'], ['top', 'Retrato arriba'], ['col', 'Retrato en columna']];
+const EST_MODELO_TXT = { cla: 'La ficha de siempre, con el retrato redondo en la cabecera.', top: 'Sin retrato en la cabecera: un cuadro de medio cuerpo con marco de pintura junto a las características.', col: 'Sin retrato en la cabecera: el cuadro de medio cuerpo va donde las tiradas de salvación y las habilidades, que bajan debajo de él.' };
+const EST_BOTONES = [['pil', 'Redondos'], ['sua', 'Suaves'], ['rec', 'Rectos'], ['bis', 'Biselados'], ['esc', 'Cóncavos'], ['mue', 'Con muescas']];
 const EST_FONDOS = [['no', 'Ninguno'], ['color', 'Color'], ['imagen', 'Imagen']];
 const estHex = (v, d) => (typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v) ? v.toLowerCase() : d);
 const estNum = (v, a, b, d) => (typeof v === 'number' && isFinite(v) ? Math.max(a, Math.min(b, Math.round(v))) : d);
@@ -4389,7 +4450,8 @@ function estNorm(e) {
     fondo: EST_FONDOS.some(x => x[0] === e.fondo) ? e.fondo : D.fondo, color: estHex(e.color, D.color),
     img: estNum(e.img, 0, 9e15, 0), velo: estNum(e.velo, 0, 85, D.velo),
     borde: EST_BORDES.some(x => x[0] === e.borde) ? e.borde : D.borde, cBorde: estHex(e.cBorde, D.cBorde),
-    cCaja: estHex(e.cCaja, D.cCaja), cCab: estHex(e.cCab, D.cCab), op: estNum(e.op, 30, 100, D.op), cAcento: estHex(e.cAcento, D.cAcento),
+    cCaja: estHex(e.cCaja, D.cCaja), cCab: estHex(e.cCab, D.cCab), op: estNum(e.op, 0, 100, D.op), opCab: estNum(e.opCab, 0, 100, D.opCab), cAcento: estHex(e.cAcento, D.cAcento),
+    modelo: EST_MODELOS.some(x => x[0] === e.modelo) ? e.modelo : D.modelo, boton: EST_BOTONES.some(x => x[0] === e.boton) ? e.boton : D.boton,
   };
 }
 function estMezcla(hex, con, t) { const a = parseInt(hex.slice(1), 16), b = parseInt(con.slice(1), 16); const m = (x, y) => Math.round(x + (y - x) * t); return '#' + [m(a >> 16, b >> 16), m((a >> 8) & 255, (b >> 8) & 255), m(a & 255, b & 255)].map(x => x.toString(16).padStart(2, '0')).join(''); }
@@ -4413,10 +4475,21 @@ function estCss(e, S, url) {
   const enc = h => '%23' + h.slice(1), bHi = estMezcla(e.cBorde, '#ffffff', .35), bOsc = estMezcla(e.cBorde, '#000000', .55);
   const caja = estRgba(e.cCaja, e.op), acHi = estMezcla(e.cAcento, '#ffffff', .3), hondo = estMezcla(e.cCaja, '#000000', .4);
   const pinta = t => t.replace(/\{F\}/g, enc(e.cCaja)).replace(/\{A\}/g, (e.op / 100).toFixed(2)).replace(/\{B\}/g, enc(e.cBorde)).replace(/\{H\}/g, enc(bHi)).replace(/\{O\}/g, enc(bOsc));
-  const cab = `linear-gradient(180deg,${estMezcla(e.cCab, '#ffffff', .06)},${estMezcla(e.cCab, '#000000', .38)})`;
+  const cab = `linear-gradient(180deg,${estRgba(estMezcla(e.cCab, '#ffffff', .06), e.opCab)},${estRgba(estMezcla(e.cCab, '#000000', .38), e.opCab)})`;
   let css = `${S}{--gold:${e.cAcento};--gold-hi:${acHi};--line:${bOsc};--line-hi:${estMezcla(e.cBorde, '#000000', .3)};--card:${caja};--ink:${hondo};}`;
   css += `${S} .p-head{border-color:${e.cBorde};box-shadow:inset 0 -2px 0 ${e.cAcento};background:${cab};}`;
-  css += `${S} .rb,${S} .p-ab .sc{background:${hondo};}${S} .notice{background:${estRgba(hondo, 90)};}`;
+  css += `${S} .rb:not(:hover),${S} .p-ab .sc{background:${hondo};}${S} .notice{background:${estRgba(hondo, 90)};}`;
+  // lo que era marrón fijo: estados, pestañas, botones, campo de cantidad, nivel, barra de vida, − y + de los usos
+  const boton = estRgba(estMezcla(e.cCaja, '#000000', .25), Math.max(e.op, 75)), botonHi = estRgba(estMezcla(e.cCaja, '#ffffff', .07), Math.max(e.op, 80));
+  css += `${S}{--card-hi:${botonHi};--marco:${e.cBorde};--marco-hi:${bHi};--marco-osc:${bOsc};}`;
+  css += `${S} .chip:not([aria-pressed="true"]),${S} .tab:not([aria-selected="true"]),${S} .input,${S} .stepper button,${S} .btn.off{background:${boton};}${S} .hp-bar{background:${estMezcla(e.cCaja, '#000000', .5)};}`;
+  css += `${S} .p-lvbtn{background:radial-gradient(circle at 50% 30%,${estRgba(estMezcla(e.cCab, '#ffffff', .12), Math.max(e.opCab, 75))},${estRgba(estMezcla(e.cCab, '#000000', .45), Math.max(e.opCab, 75))});}`;
+  const forma = { sua: [8, ''], rec: [2, ''], bis: [9, 'bevel'], esc: [9, 'scoop'], mue: [7, 'notch'] }[e.boton];
+  if (forma) {
+    const sel = ['.btn', '.chip', '.rb', '.p-ab .sc', '.p-lvbtn', '.input', '.stepper button'].map(x => `${S} ${x}`).join(',');
+    css += `${sel}{border-radius:${forma[1] ? 3 : forma[0]}px;}`;
+    if (forma[1]) css += `@supports (corner-shape: bevel){${sel}{border-radius:${forma[0]}px;corner-shape:${forma[1]};}}`;
+  }
   if (e.fondo !== 'no') {
     const capa = `linear-gradient(rgba(8,5,4,${(e.velo / 100).toFixed(2)}),rgba(8,5,4,${(e.velo / 100).toFixed(2)}))`;
     css += `${S}{border-radius:14px;padding:clamp(8px,2vw,18px);background:${e.fondo === 'imagen' && url ? `${capa},url("${url}") center/cover no-repeat,${e.color}` : e.color};}`;
@@ -4445,6 +4518,7 @@ function estCss(e, S, url) {
   }
   return css;
 }
+function estModelo(c) { const e = estNorm(c && c.estilo); return e ? e.modelo : 'cla'; }
 function estHoja(id, css) { let st = document.getElementById(id); if (!st) { st = document.createElement('style'); st.id = id; document.head.appendChild(st); } if (st.textContent !== css) st.textContent = css; }
 // aplica el estilo de la ficha (devuelve false si no tiene); se llama al pintar la ficha
 function estAplica(c) {
@@ -4465,16 +4539,20 @@ function apAbre() {
     <p class="small muted">Solo cambia cómo se ve la ficha, no los datos del personaje. Funciona sin conexión; la imagen de fondo se guarda en este dispositivo.</p>
     <div class="ap-grid"><div class="ap-ctrl">
       <div><span class="flabel">Temas rápidos</span><div class="chips">${EST_TEMAS.map(([n], i) => `<button type="button" class="chip" data-a="ap-tema" data-v="${i}">${esc(n)}</button>`).join('')}</div></div>
+      <div><span class="flabel">Modelo de ficha</span><div class="chips" id="ap-modelos">${apChips(EST_MODELOS, 'ap-modelo', AP.e.modelo)}</div><p class="small muted ap-nota" id="ap-modelo-txt"></p></div>
       <div><span class="flabel">Fondo</span><div class="chips" id="ap-fondos">${apChips(EST_FONDOS, 'ap-fondo', AP.e.fondo)}</div></div>
       <div class="ap-sub" id="ap-sub-color">${apColor('color', 'Color del fondo')}</div>
       <div class="ap-sub" id="ap-sub-img"><label class="btn gold sm rec-file">Elegir imagen de fondo<input type="file" accept="image/*" data-a="ap-file" hidden></label>
         <label class="field"><span>Oscurecer la imagen</span><input type="range" min="0" max="85" data-a="ap-set" data-k="velo" value="${AP.e.velo}" aria-label="Oscurecer la imagen"></label></div>
       <div><span class="flabel">Bordes</span><div class="chips" id="ap-bordes">${apChips(EST_BORDES, 'ap-borde', AP.e.borde)}</div></div>
+      <div><span class="flabel">Forma de los botones</span><div class="chips" id="ap-botones">${apChips(EST_BOTONES, 'ap-boton', AP.e.boton)}</div></div>
       <div class="ap-cols">${apColor('cBorde', 'Bordes')}${apColor('cCaja', 'Recuadros')}${apColor('cCab', 'Cabecera')}${apColor('cAcento', 'Títulos y números')}</div>
-      <label class="field"><span>Opacidad de los recuadros</span><input type="range" min="30" max="100" data-a="ap-set" data-k="op" value="${AP.e.op}" aria-label="Opacidad de los recuadros"></label>
+      <label class="field"><span>Opacidad de los recuadros <b id="ap-op-v"></b></span><input type="range" min="0" max="100" data-a="ap-set" data-k="op" value="${AP.e.op}" aria-label="Opacidad de los recuadros"></label>
+      <label class="field"><span>Opacidad de la cabecera <b id="ap-opCab-v"></b></span><input type="range" min="0" max="100" data-a="ap-set" data-k="opCab" value="${AP.e.opCab}" aria-label="Opacidad de la cabecera"></label>
     </div>
     <div class="ap-muestra play" aria-label="Muestra">
       <header class="p-head framed"><span class="seal">${(play.P && play.P.seal) || '◆'}</span><div class="p-name"><h1>${esc((play.P && play.P.nombre) || c.nombre || 'Tu personaje')}</h1><p class="muted">Así se verá tu ficha</p></div></header>
+      <div class="chips"><button type="button" class="chip" tabindex="-1" aria-pressed="true">Normal</button><button type="button" class="chip" tabindex="-1">Ventaja</button><button type="button" class="btn sm" tabindex="-1">Descanso</button></div>
       <div class="ap-m-fila"><div class="p-ab"><span class="lbl">Fuerza</span><span class="rb">+2</span><b class="sc">14</b></div><div class="p-ab"><span class="lbl">Destreza</span><span class="rb">+3</span><b class="sc">16</b></div><div class="p-stat shield"><span class="lbl">Clase de armadura</span><b>15</b></div></div>
       <div class="panel"><h3>Rasgos</h3><p class="small">Los recuadros, los bordes y los títulos toman estos colores.</p></div>
     </div></div>
@@ -4490,6 +4568,11 @@ function apPinta() {
   if (sc) sc.hidden = e.fondo === 'no'; if (si) si.hidden = e.fondo !== 'imagen';
   document.querySelectorAll('#ap-fondos .chip').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === e.fondo));
   document.querySelectorAll('#ap-bordes .chip').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === e.borde));
+  document.querySelectorAll('#ap-modelos .chip').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === e.modelo));
+  document.querySelectorAll('#ap-botones .chip').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === e.boton));
+  const mt = document.getElementById('ap-modelo-txt'); if (mt) mt.textContent = EST_MODELO_TXT[e.modelo] + (e.modelo !== 'cla' ? ' Pulsa el cuadro en la ficha para elegir el retrato.' : '');
+  ok.classList.toggle('sin-sello', e.modelo !== 'cla');
+  ['op', 'opCab'].forEach(k => { const v = document.getElementById('ap-' + k + '-v'); if (v) v.textContent = e[k] + ' %'; });
   document.querySelectorAll('.ap-ctrl [data-a="ap-set"]').forEach(i => { const v = String(e[i.dataset.k]); if (i.value !== v) i.value = v; });
 }
 function apImagen(file) {
@@ -4499,7 +4582,7 @@ function apImagen(file) {
     const k = Math.min(1, 1600 / Math.max(im.naturalWidth, im.naturalHeight)), cv = document.createElement('canvas');
     cv.width = Math.round(im.naturalWidth * k); cv.height = Math.round(im.naturalHeight * k);
     const x = cv.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, cv.width, cv.height); URL.revokeObjectURL(u);
-    cv.toBlob(b => { if (!b) { toast('No se pudo preparar la imagen.'); return; } apSuelta(); AP.blob = b; AP.url = URL.createObjectURL(b); AP.e.fondo = 'imagen'; apPinta(); }, 'image/jpeg', 0.82);
+    cv.toBlob(b => { if (!AP.e || !document.querySelector('.ap-muestra')) return; if (!b) { toast('No se pudo preparar la imagen.'); return; } apSuelta(); AP.blob = b; AP.url = URL.createObjectURL(b); AP.e.fondo = 'imagen'; apPinta(); }, 'image/jpeg', 0.82);
   };
   im.onerror = () => { URL.revokeObjectURL(u); toast('No se pudo abrir esa imagen.'); };
   im.src = u;
@@ -4527,6 +4610,8 @@ document.addEventListener('click', ev => {
   const t = ev.target.closest && ev.target.closest('[data-a^="ap-"]'); if (!t || !AP.e) return; const a = t.dataset.a;
   if (a === 'ap-fondo') { AP.e.fondo = t.dataset.v; apPinta(); }
   else if (a === 'ap-borde') { AP.e.borde = t.dataset.v; apPinta(); }
+  else if (a === 'ap-modelo') { AP.e.modelo = t.dataset.v; apPinta(); }
+  else if (a === 'ap-boton') { AP.e.boton = t.dataset.v; apPinta(); }
   else if (a === 'ap-tema') {
     // un tema cambia los colores (y el borde si trae uno); conserva la imagen de fondo, el oscurecido y la opacidad
     const i = +t.dataset.v, tm = EST_TEMAS[i]; if (!tm) return; const D = EST_DEF, e = AP.e;
@@ -5025,9 +5110,10 @@ document.addEventListener('click', ev => {
   switch (a) {
     case 'cast-go': castGo(t); return;
     case 'p-retrato': retratoAbre(); return;
+    case 'p-retrato-cuerpo': retratoAbre('cuerpo'); return;
     case 'p-apariencia': apAbre(); return;
     case 'p-rec-guardar': retratoGuarda(); return;
-    case 'p-rec-quitar': if (play.ch) { delete play.ch.retrato; closeModal(true); playSaveSoon(); rerenderPlay(); toast('Imagen quitada.'); } return;
+    case 'p-rec-quitar': if (play.ch) { if (RECORTE.modo === 'cuerpo') delete play.ch.retratoCuerpo; else delete play.ch.retrato; closeModal(true); playSaveSoon(); rerenderPlay(); toast('Imagen quitada.'); } return;
     case 'p-dados': setDicePref(t.dataset.v); rerenderPlay(); if (es3d() && D3.p) D3.p.then(() => rerenderPlay()); return;
     case 'p-lvup': if (c.ov && !CL[c.clase]) return; if (!DATOS.comp) { toast('Necesitas conexión para subir de nivel.'); return; } openLvConfirm(1); return;
     case 'p-dummy': return;
