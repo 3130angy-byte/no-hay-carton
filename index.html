@@ -1030,6 +1030,138 @@ body::after { content: ""; position: fixed; inset: 0; z-index: -1; pointer-event
 @keyframes astro-tit { from { opacity: .2; } to { opacity: 1; } }
 @keyframes astro-giro { to { transform: rotate(360deg); } }
 @keyframes astro-fugaz { 0% { opacity: 0; transform: translate(0, 0); } 3% { opacity: 1; } 11% { opacity: 0; transform: translate(-64px, 28px); } 100% { opacity: 0; transform: translate(-64px, 28px); } }
+/* ---------- v61 · creación estándar: constelación de pasos, «Tu héroe», tarjetas con imagen y elecciones con estilo ---------- */
+.builder .steps { border: 0; background: none; padding: 6px 0 2px; gap: 0; }
+.builder .step { position: relative; flex: 1 1 0; min-width: 104px; flex-direction: column; justify-content: flex-start; gap: 6px; padding: 4px 6px 6px; border: 0; color: var(--dim); font-size: .7rem; letter-spacing: .1em; background: none; box-shadow: none; outline: none; }
+.builder .step::before { content: ""; position: absolute; top: 18px; left: calc(-50% + 16px); right: calc(50% + 16px); height: 2px; background: linear-gradient(90deg, rgba(123,92,255,.22), rgba(123,92,255,.5)); }
+.builder .step:first-child::before { display: none; }
+.builder .step.done::before { background: linear-gradient(90deg, rgba(214,162,58,.55), var(--gold-hi)); box-shadow: 0 0 8px rgba(242,199,92,.45); }
+.builder .step .num { position: relative; z-index: 1; width: 30px; height: 30px; border: 0; border-radius: 0; background: none; display: grid; place-items: center; color: var(--muted); font: 700 .78rem var(--font-ui); }
+.builder .step .num::before { content: ""; position: absolute; inset: 5px; z-index: -1; transform: rotate(45deg); border: 1px solid var(--line-hi); background: #0b0a1f; transition: background-color .2s, box-shadow .2s; }
+.builder .step.done .num { color: #0c0b1e; background: none; }
+.builder .step.done .num::before { background: radial-gradient(circle at 40% 35%, #ffe9ad, var(--gold) 72%); border-color: var(--gold-hi); box-shadow: 0 0 12px rgba(242,199,92,.55); }
+.builder .step.pend .num { color: #ff8a6a; background: none; } .builder .step.pend .num::before { border-color: rgba(214,60,48,.8); }
+.builder .step.done { color: var(--fg); }
+.builder .step[aria-current="step"] { color: var(--gold-hi); background: none; box-shadow: none; }
+.builder .step[aria-current="step"] .num { color: #fff; }
+.builder .step[aria-current="step"] .num::before { background: radial-gradient(circle at 40% 35%, #c3b0ff, var(--violeta) 72%); border-color: #e2d9ff; animation: b-latido 2.4s ease-in-out infinite; }
+.builder .step:hover:not([aria-current]) { color: var(--fg); }
+.builder .step:hover .num::before { border-color: var(--gold); }
+.builder .step:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
+@keyframes b-latido { 0%, 100% { box-shadow: 0 0 6px rgba(123,92,255,.55); } 50% { box-shadow: 0 0 20px rgba(169,144,255,.95), 0 0 3px #fff; } }
+/* «Tu héroe» */
+.b-heroe { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.b-slot { position: relative; display: flex; align-items: center; gap: 12px; padding: 6px 10px 6px 6px; text-align: left; background: linear-gradient(180deg, #100f27, #0a0a1b); border: 1px solid var(--line); color: var(--fg); cursor: pointer; font: inherit; transition: border-color .15s, box-shadow .15s, transform .15s; }
+.b-slot:hover { border-color: var(--gold); transform: translateY(-1px); }
+.b-slot.actual { border-color: var(--gold); box-shadow: inset 0 0 0 3px #0b0a1c, inset 0 0 0 4px rgba(242,199,92,.45), 0 0 18px rgba(123,92,255,.25); }
+.b-slot:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
+.b-slot-arte { position: relative; flex: none; width: 84px; aspect-ratio: 3 / 2; overflow: hidden; border: 1px solid var(--line-hi); background: radial-gradient(circle at 50% 40%, #241d52, #0b0a1c 75%); display: grid; place-items: center; }
+.b-slot.lleno .b-slot-arte { border-color: var(--gold); }
+.b-slot-arte .opc-arte { position: absolute; inset: 0; aspect-ratio: auto; } .b-slot-arte .opc-arte::after { display: none; }
+.b-slot-arte .opc-emb { width: 44%; margin: 0; }
+.b-slot-q { font: 700 1.5rem var(--font-head); color: var(--dim); text-shadow: 0 0 12px rgba(123,92,255,.6); }
+.b-slot-t { display: grid; min-width: 0; line-height: 1.25; }
+.b-slot-t small { font: 600 .64rem var(--font-head); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.b-slot-t b { font: 700 .95rem var(--font-head); color: var(--gold-hi); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.b-slot:not(.lleno) .b-slot-t b { color: var(--dim); font-weight: 600; }
+/* tarjetas para elegir */
+.b-top { display: block; width: 100%; padding: 0; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; font: inherit; outline: none; }
+.b-top:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: -2px; }
+.b-card:hover .opc-arte img { transform: scale(1.05); }
+.b-ideal { position: absolute; top: 10px; left: 10px; z-index: 2; background: rgba(10,9,28,.88); border: 1px solid var(--violeta-hi); color: #e2d9ff; font: 700 .64rem var(--font-head); letter-spacing: .1em; text-transform: uppercase; padding: 3px 8px; box-shadow: 0 0 12px rgba(123,92,255,.4); }
+.b-lista { display: grid; gap: 18px; }
+.b-filtros-acc { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.b-azar svg { width: 18px; height: 18px; vertical-align: -4px; margin-right: 6px; }
+.b-azar:hover svg { animation: b-gira .7s ease-in-out; }
+@keyframes b-gira { to { transform: rotate(360deg); } }
+.b-lista.girando .b-card { transition: opacity .12s, filter .12s; }
+.b-lista.girando .b-card:not(.ruleta) { opacity: .5; filter: saturate(.55); }
+.b-card.ruleta { border-color: var(--gold-hi); box-shadow: 0 0 0 1px var(--gold-hi), 0 0 26px rgba(242,199,92,.55), 0 0 60px rgba(123,92,255,.35); transform: translateY(-3px) scale(1.02); z-index: 1; }
+.b-card.ganadora { animation: b-gana 1s ease-out; }
+@keyframes b-gana { 40% { box-shadow: 0 0 0 2px var(--gold-hi), 0 0 60px rgba(242,199,92,.95), 0 0 90px rgba(123,92,255,.5); } }
+/* la elección revelada */
+.b-elegida { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); border: 1px solid var(--gold); background: var(--corners), linear-gradient(135deg, #16133c, #0b0a1c 62%); box-shadow: inset 0 0 0 3px #0b0a1c, inset 0 0 0 4px rgba(242,199,92,.35), 0 14px 40px rgba(0,0,0,.45), 0 0 40px rgba(123,92,255,.16); overflow: hidden; scroll-margin-top: 84px; }
+.b-eleg-arte { position: relative; min-height: 230px; }
+.b-eleg-arte .opc-arte { position: absolute; inset: 0; aspect-ratio: auto; }
+.b-eleg-arte .opc-arte::after { background: linear-gradient(90deg, rgba(11,10,28,0) 55%, rgba(13,11,34,.96) 100%), linear-gradient(to top, rgba(7,7,20,.55), rgba(7,7,20,0) 40%); }
+.b-eleg-arte .opc-emb { width: 34%; }
+.b-eleg-txt { padding: clamp(16px, 2.4vw, 28px); display: grid; gap: 8px; align-content: center; }
+.b-sobre { font: 700 .72rem var(--font-head); letter-spacing: .18em; text-transform: uppercase; color: var(--violeta-hi); }
+.b-eleg-txt h2 { margin: 0; font-size: clamp(1.7rem, 3vw, 2.3rem); color: var(--gold-hi); text-shadow: 0 0 18px rgba(242,199,92,.25); }
+.b-lema { margin: 0; font-family: var(--font-read); color: var(--fg); font-size: 1.02rem; }
+.b-elegida .row { margin-top: 6px; }
+.b-elegida.nueva .b-eleg-arte .opc-arte { animation: b-revela .9s cubic-bezier(.2,.8,.2,1) both; }
+.b-elegida.nueva .b-eleg-txt > * { animation: b-entra .55s ease-out both; }
+.b-elegida.nueva .b-eleg-txt > :nth-child(2) { animation-delay: .06s; } .b-elegida.nueva .b-eleg-txt > :nth-child(3) { animation-delay: .12s; } .b-elegida.nueva .b-eleg-txt > :nth-child(4) { animation-delay: .18s; } .b-elegida.nueva .b-eleg-txt > :nth-child(n+5) { animation-delay: .24s; }
+.b-elegida.nueva { animation: b-aura 1.4s ease-out; }
+@keyframes b-revela { from { opacity: 0; transform: scale(1.14); filter: blur(8px) brightness(1.9); } }
+@keyframes b-entra { from { opacity: 0; transform: translateX(16px); } }
+@keyframes b-aura { 25% { box-shadow: inset 0 0 0 3px #0b0a1c, inset 0 0 0 4px rgba(242,199,92,.8), 0 0 50px rgba(242,199,92,.45), 0 0 90px rgba(123,92,255,.35); } }
+.b-chispas { position: absolute; left: 50%; top: 50%; z-index: 3; pointer-events: none; }
+.b-chispas i { position: absolute; left: -5px; top: -5px; width: 10px; height: 10px; background: radial-gradient(circle, #fff8dc, var(--gold-hi) 62%); box-shadow: 0 0 10px var(--gold-hi); opacity: 0; animation: b-chispa 1.1s var(--t) ease-out both; }
+@keyframes b-chispa { 0% { opacity: 0; transform: translate(0, 0) rotate(45deg) scale(.2); } 18% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--x), var(--y)) rotate(45deg) scale(1); } }
+.builder .detail .b-det-t { margin: 0; font-size: 1.15rem; color: var(--gold-hi); letter-spacing: .04em; }
+/* «Aprender más» en una ventana */
+.modal-in:has(.b-modal) { width: min(920px, 100%); padding: 0; gap: 0; }
+.modal-in:has(.b-modal) > .modal-close { position: sticky; top: 10px; z-index: 4; margin: 10px 10px -42px auto; background: rgba(10,9,28,.85); }
+.b-modal { display: grid; gap: 14px; }
+.b-modal-arte { position: relative; aspect-ratio: 16 / 7; min-height: 210px; }
+.b-modal-arte .opc-arte { position: absolute; inset: 0; aspect-ratio: auto; } .b-modal-arte .opc-arte img { object-position: 62% 30%; }
+.b-modal-arte .opc-emb { width: 20%; margin-bottom: 14%; }
+.b-modal-cab { position: absolute; left: 22px; right: 22px; bottom: 14px; z-index: 2; display: grid; gap: 4px; }
+.b-modal-cab h2 { margin: 0; color: var(--gold-hi); font-size: clamp(1.6rem, 3.4vw, 2.4rem); text-shadow: 0 2px 10px #000; }
+.b-modal-cab .opc-lema { margin: 0; color: #f1ecff; text-shadow: 0 1px 6px #000; max-width: 60ch; }
+.b-modal > .opc-tags, .b-modal-det, .b-modal-acc { margin-left: clamp(14px, 3vw, 22px); margin-right: clamp(14px, 3vw, 22px); }
+.b-modal-det { margin-top: 4px; }
+.b-modal-acc { position: sticky; bottom: 0; z-index: 3; padding: 14px 0 16px; background: linear-gradient(to top, #0e0d22 72%, rgba(14,13,34,0)); }
+/* elecciones con estilo */
+.builder .choice { border-color: var(--line-hi); background: var(--corners), linear-gradient(180deg, #110f29, #0b0a1c); box-shadow: inset 0 0 0 3px #0b0a1c, inset 0 0 0 4px rgba(214,162,58,.14); transition: border-color .2s; }
+.builder .choice.ok { border-color: rgba(214,162,58,.62); }
+.builder .choice.falta { border-color: rgba(214,60,48,.6); }
+.builder .choice > summary:hover { background: rgba(123,92,255,.08); }
+.builder .choice > summary > span:not(.badge):not(.count) { flex: 1; min-width: 0; }
+.builder .choice > summary::after { margin-left: 4px; color: var(--gold); }
+.builder .badge { position: relative; z-index: 0; border-radius: 0; background: none; border: 0; }
+.builder .badge::before { content: ""; position: absolute; inset: 2px; z-index: -1; transform: rotate(45deg); }
+.builder .badge.ok { color: #0c0b1e; background: none; } .builder .badge.ok::before { background: radial-gradient(circle at 40% 35%, #ffe9ad, var(--gold) 72%); box-shadow: 0 0 10px rgba(242,199,92,.5); }
+.builder .badge.need { color: #fff; background: none; } .builder .badge.need::before { background: linear-gradient(180deg, #c22d22, #7a140e); border: 1px solid #ff8a6a; }
+.builder .badge.opt { border: 0; } .builder .badge.opt::before { border: 1px solid var(--line-hi); }
+.builder .count { padding: 2px 9px; border: 1px solid var(--line-hi); font-size: .76rem; color: var(--muted); }
+.builder .choice.ok .count { border-color: var(--gold); color: var(--gold-hi); box-shadow: inset 0 0 0 2px #0b0a1c, inset 0 0 0 3px rgba(242,199,92,.35); }
+.builder .opt { position: relative; padding: 11px 14px 11px 34px; background: linear-gradient(180deg, #100f26, #0a0a1c); border-color: var(--line-hi); transition: border-color .15s, transform .15s, box-shadow .15s; }
+.builder .opt::before { content: ""; position: absolute; left: 13px; top: 15px; width: 9px; height: 9px; transform: rotate(45deg); border: 1px solid var(--gold); transition: background-color .15s, box-shadow .15s; }
+.builder .opt:hover { border-color: var(--gold); transform: translateY(-1px); box-shadow: 0 0 14px rgba(123,92,255,.25); }
+.builder .opt[aria-pressed="true"] { background: linear-gradient(180deg, #3b1631, #1c0f2a); border-color: var(--gold-hi); box-shadow: inset 0 0 0 1px var(--gold-hi), 0 0 18px rgba(214,40,30,.2); }
+.builder .opt[aria-pressed="true"]::before { background: var(--gold-hi); box-shadow: 0 0 10px var(--gold-hi); }
+.builder .chip[aria-pressed="true"]::before { content: "✦"; margin-right: 5px; font-size: .8em; }
+.builder select.input, .footbar select.input { -webkit-appearance: none; appearance: none; padding-right: 34px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 6l5 5 5-5' fill='none' stroke='%23f2c75c' stroke-width='1.8'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; background-size: 14px; cursor: pointer; }
+.builder .abil-table .tot { color: var(--gold-hi); font-family: var(--font-head); font-size: 1.05rem; }
+.builder .abil-table .md { font-family: var(--font-head); color: var(--violeta-hi); }
+/* destello de lo pulsado y paso completo */
+.b-pop { animation: b-pop .34s ease-out; }
+@keyframes b-pop { 0% { transform: scale(.94); } 55% { transform: scale(1.05); box-shadow: 0 0 18px rgba(242,199,92,.6); } 100% { transform: scale(1); } }
+.footbar .missing.okk b::before { content: "✦ "; color: var(--gold-hi); }
+.footbar .missing.b-logro { animation: b-logro 1.3s ease-out; }
+.footbar [data-a="next"].b-logro { animation: b-sig 1.5s ease-in-out 2; }
+@keyframes b-logro { 30% { text-shadow: 0 0 14px rgba(242,199,92,.95); transform: scale(1.03); } }
+@keyframes b-sig { 50% { box-shadow: 0 0 0 2px var(--gold-hi), 0 0 28px rgba(242,199,92,.75); transform: translateY(-2px); } }
+@media (max-width: 720px) {
+  .b-elegida { grid-template-columns: 1fr; } .b-eleg-arte { min-height: 0; aspect-ratio: 3 / 2; }
+  .b-eleg-arte .opc-arte::after { background: linear-gradient(to top, rgba(13,11,34,.95), rgba(13,11,34,0) 55%); }
+  .b-heroe { gap: 6px; } .b-slot { flex-direction: column; align-items: stretch; gap: 5px; padding: 5px; } .b-slot-arte { width: 100%; } .b-slot-t { text-align: center; } .b-slot-t b { font-size: .78rem; }
+  .b-filtros-acc { margin-left: 0; width: 100%; } .b-filtros-acc .btn { flex: 1; }
+  .builder .step { min-width: 108px; font-size: .62rem; letter-spacing: .05em; }
+  .b-modal-arte { aspect-ratio: auto; min-height: 0; }
+  .b-modal-arte .opc-arte { position: relative; aspect-ratio: 3 / 2; }
+  .b-modal-arte .opc-arte::after { background: linear-gradient(to top, rgba(14,13,34,1), rgba(14,13,34,0) 45%); }
+  .b-modal-cab { position: static; padding: 0 14px; margin-top: -26px; }
+  .b-modal-acc { flex-wrap: nowrap; gap: 8px; } .b-modal-acc .btn { flex: 1; padding-left: 8px; padding-right: 8px; justify-content: center; text-align: center; }
+}
+.builder .opt { align-content: start; }
+.builder .count:empty { display: none; }
+.b-card .opc-acc .btn { white-space: nowrap; padding-left: 8px; padding-right: 8px; letter-spacing: .06em; }
+.b-card .opc-acc .btn:first-child { flex: 1.25; }
+@media (prefers-reduced-motion: reduce) { .builder .step[aria-current="step"] .num::before, .b-elegida.nueva, .b-elegida.nueva *, .b-chispas i, .b-pop, .b-logro, .b-card.ganadora, .b-azar:hover svg { animation: none !important; } .b-chispas { display: none; } }
 /* ---------- tablero (VTT) ---------- */
 body.vt-on main { max-width: none; padding-top: 12px; padding-bottom: 12px; }
 body.vt-on footer.attr { display: none; }
@@ -2246,7 +2378,7 @@ function badge(ok, optional) { return optional ? '<span class="badge opt" aria-h
 function choice(key, title, ok, count, body, opts) {
   opts = opts || {};
   const open = !ui.closed.has(key);
-  return `<details class="choice" data-key="${key}"${open ? ' open' : ''}><summary>${badge(ok, opts.optional)}<span>${title}</span>${count != null ? `<span class="count">${count}</span>` : ''}</summary><div class="choice-b">${body}</div></details>`;
+  return `<details class="choice${opts.optional ? ' opcional' : ok ? ' ok' : ' falta'}" data-key="${key}"${open ? ' open' : ''}><summary>${badge(ok, opts.optional)}<span>${title}</span>${count != null ? `<span class="count">${count}</span>` : ''}</summary><div class="choice-b">${body}</div></details>`;
 }
 function chips(path, options, selected, max, disabled) {
   selected = selected || []; disabled = disabled || {};
@@ -2411,7 +2543,7 @@ function viewBuilder() {
       <div class="namebox"><label class="field"><span>Nombre del personaje</span><input class="input name-in" data-a="txt" data-p="nombre" value="${esc(d.nombre)}" placeholder="Escribe un nombre…" maxlength="60"></label>
         <label class="field lvsel"><span>Nivel</span><select class="input" data-a="nivel" aria-label="Nivel del personaje">${Array.from({ length: 20 }, (_, i) => `<option value="${i + 1}"${nv === i + 1 ? ' selected' : ''}>${i + 1}</option>`).join('')}</select></label>${editing}
         <button type="button" class="btn sm ghost" data-a="nuevo">${ui.confirm === 'nuevo' ? '¿Seguro? Se borrará este borrador' : 'Empezar de nuevo'}</button></div>
-      <nav class="steps" aria-label="Pasos de creación">${bar}</nav>
+      <nav class="steps" aria-label="Pasos de creación">${bar}</nav>${bHeroe(d)}
     </div>
     ${body}
   </div>`;
@@ -2467,14 +2599,14 @@ function stepClase(d) {
         `<p class="hint">Elige ${cl.pericia.n} habilidades en las que ya seas competente: sumarás el doble de tu bonificador. Si eliges habilidades de tu trasfondo, vuelve aquí después de elegirlo.</p>${prof.length ? chips('cl.pericia', prof, c.pericia, cl.pericia.n) : '<p class="muted small">Primero elige tus habilidades.</p>'}${recBtn('pericia')}`);
     }
     det = `<section class="detail panel">
-      <div class="row"><span class="seal lg">${SEAL[d.clase]}</span><div><h2>${esc(cl.n)}</h2><p class="muted">${esc(cl.pitch)}</p></div></div>
+      <h2 class="b-det-t">Lo que te da la clase</h2>
       ${facts([['Característica principal', cl.prin.map(k => CN[k]).join(' y ')], ['Dado de golpe', 'd' + cl.dg + ' (PG a nivel 1: ' + cl.dg + ' + mod. Constitución; luego ' + hpMedia(cl.dg) + ' o 1d' + cl.dg + ' por nivel)'], ['Tiradas de salvación', cl.salv.map(k => CN[k]).join(' y ')], ['Habilidades', 'Elige ' + cl.hab.n + (cl.hab.de === 'todas' ? ' cualesquiera' : '')], ['Armas', esc(cl.armasTxt)], ['Armaduras', cl.armaduras.length ? esc(cl.armaduras.map(a => ({ ligeras: 'ligeras', medias: 'medias', pesadas: 'pesadas', escudos: 'escudos' }[a])).join(', ')) : 'Ninguna'], ['Herramientas', esc([...(cl.herrFijas || []), cl.herrElige ? 'elige ' + cl.herrElige.n : ''].filter(Boolean).join(', ') || '—')]])}
       <h3>Rasgos de nivel 1</h3>${featList(cl.rasgos)}${lvOf(d) > 1 ? `<p class="notice">Tu personaje es de nivel ${lvOf(d)}: los rasgos y elecciones de los niveles 2 a ${lvOf(d)} están en el paso <b>Niveles</b>.</p>` : ''}
       <h3>Tus elecciones</h3>${parts}
     </section>`;
   }
   return `<section class="intro"><h2>Paso 1 · Elige tu clase</h2><p>La clase define lo que tu personaje sabe hacer: luchar, lanzar conjuros, moverse en las sombras… Es la decisión más importante. Fíjate en su característica principal: es la puntuación que te conviene tener más alta.</p></section>
-    <div class="grid-cards">${cards}</div>${det}`;
+    ${bPaso('clase', d, det)}`;
 }
 
 function tfDoteTxt(t, corto) { if (!t.dotes) return DT[t.dote].n + (t.lista && !corto ? ' (' + t.lista.toLowerCase() + ')' : ''); const or = t.dotes.filter(x => !DT[x].oscuro).map(x => DT[x].n); return or.length ? or.join(' o ') + ' o un don oscuro' : 'Un don oscuro a elegir' + (t.doteRec && !corto ? ' (recomendado: ' + DT[t.doteRec].n + ')' : ''); }
@@ -2502,14 +2634,14 @@ function stepTrasfondo(d) {
     if (!tf.dotes) parts += oscurosBlock('tf.dote.id', fid, true);
     const eq = tf.equipo[0];
     det = `<section class="detail panel">
-      <h2>${esc(tf.n)}</h2><p style="font-family:var(--font-read)">${esc(tf.t)}</p>
+      <h2 class="b-det-t">Lo que te da el trasfondo</h2>
       ${facts([['Puntuaciones de característica', tf.car.map(k => CN[k]).join(', ')], ['Dote', esc(tfDoteTxt(tf))], ['Competencias en habilidades', esc(tf.hab.join(' y '))], ['Herramienta', esc(tf.herr || (tf.herrElige ? (s => s[0].toUpperCase() + s.slice(1))(HERR_TXT[tf.herrElige] || 'una herramienta') + ' a elegir' : ''))], ['Idiomas', tf.idiomas ? (tf.idiomas === 1 ? 'Uno' : tf.idiomas) + ' a tu elección' : ''], ['Equipo (lo eliges en el paso 5)', esc(eq.items.map(i => (i.q > 1 ? i.q + ' × ' : '') + i.n).join(', ') + ' y ' + eq.po + ' po, o 50 po')]])}
       ${parts}
     </section>
     ${detallesBlock(d)}`;
   }
-  return `<section class="intro"><h2>Paso 2 · Elige tu trasfondo</h2><p>El trasfondo es el lugar y el oficio que marcaron a tu personaje antes de la aventura. Te da tres puntuaciones que mejorar, una dote de origen, dos habilidades y una herramienta. ${cl ? 'La etiqueta «Tu clase» marca los trasfondos que pueden subir la característica principal de tu ' + esc(cl.n.toLowerCase()) + '.' : ''}</p></section>
-    <div class="grid-cards">${cards}</div>${det}`;
+  return `<section class="intro"><h2>Paso 2 · Elige tu trasfondo</h2><p>El trasfondo es el lugar y el oficio que marcaron a tu personaje antes de la aventura. Te da tres puntuaciones que mejorar, una dote de origen, dos habilidades y una herramienta. ${cl ? 'La etiqueta «Ideal para tu clase» marca los trasfondos que pueden subir la característica principal de tu ' + esc(cl.n.toLowerCase()) + '.' : ''}</p></section>
+    ${bPaso('trasfondo', d, det)}`;
 }
 function detallesBlock(d) {
   const det = d.det || {};
@@ -2562,13 +2694,13 @@ function stepEspecie(d) {
       const ex = d.idiomaExtra || [];
       parts += choice('esp-jerga', 'Idioma extra (Jerga de ladrones)', ex.length >= 1, `${ex.length}/1`, `<p class="hint">Como pícaro conoces la jerga de ladrones y un idioma más.</p>${chips('idiomaExtra', [...R.idiomasEstandar, ...R.idiomasInusuales.filter(x => x !== 'Jerga de ladrones')].filter(x => !idi.includes(x)), ex, 1)}`);
     }
-    det = `<section class="detail panel"><h2>${esc(es.n)}</h2><p style="font-family:var(--font-read)">${esc(es.t)}</p>
+    det = `<section class="detail panel"><h2 class="b-det-t">Lo que te da la especie</h2>
       ${facts([['Tipo de criatura', es.tipo || 'Humanoide'], ['Tamaño', esc(es.tam)], ['Velocidad', metros(es.vel) + (espExtras(es).length ? ' (también ' + [es.volar && 'volando', es.nadar && 'nadando', es.trepar && 'trepando'].filter(Boolean).join(', ') + ')' : '')], ['Visión en la oscuridad', es.vision ? metros(es.vision) : '—']])}
       ${es.fuente === 'Multiverso' && R.notaMultiverso ? `<p class="hint">${esc(R.notaMultiverso)}</p>` : ''}
       <h3>Atributos especiales</h3>${featList(es.rasgos)}<h3>Tus elecciones</h3>${parts}</section>`;
   }
-  return `<section class="intro"><h2>Paso 3 · Elige tu especie y tus idiomas</h2><p>La especie determina tu tamaño, tu velocidad y unos atributos especiales. En el D&amp;D de 2024 no cambia tus puntuaciones de característica: eso lo hace el trasfondo. Las especies están agrupadas por libro: abre un grupo para verlas.</p></section>
-    ${cards}${det}`;
+  return `<section class="intro"><h2>Paso 3 · Elige tu especie y tus idiomas</h2><p>La especie determina tu tamaño, tu velocidad y unos atributos especiales. En el D&amp;D de 2024 no cambia tus puntuaciones de característica: eso lo hace el trasfondo. Filtra por libro o busca por nombre; «Aprender más» te cuenta todo de cada una, y «Sorpréndeme» elige por ti.</p></section>
+    ${bPaso('especie', d, det)}`;
 }
 
 function stepCaract(d) {
@@ -9262,7 +9394,7 @@ document.addEventListener('keydown', e => {
 function currentRoute() { return location.hash.slice(1) || 'inicio'; }
 function render() {
   const h = currentRoute(); const main = $('#main');
-  if (PWA && !opcPropiaPide && h.startsWith('rapida')) opcPropiaPide = opcPropiaCarga().catch(() => { opcPropiaPide = null; });
+  if (PWA && !opcPropiaPide && (h.startsWith('rapida') || h === 'crear')) opcPropiaPide = opcPropiaCarga().catch(() => { opcPropiaPide = null; });
   let html = '', nav = h, foot = '';
   play.ctx = null; if (!/^mesa/.test(h) && MESA.panel) { MESA.panel = false; mesaPanelRender(); }
   const nec = PWA ? rutaNecesita(h) : '';
@@ -9474,6 +9606,133 @@ document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && (!$('#mo
 window.matchMedia('(max-width: 760px)').addEventListener('change', () => { if (currentRoute().startsWith('c') ) render(); });
 
 if (PWA) { cargaDatos('comp'); window.addEventListener('online', () => { DATOS.fallo = {}; if (!DATOS.comp) cargaDatos('comp'); if (rutaNecesita(currentRoute())) render(); }); }
+// ---------- v61 · creación estándar con tarjetas e imágenes (como la rápida), dinámica y con estilo arcano ----------
+// Clase, trasfondo y especie se eligen con las tarjetas de la creación rápida: «Aprender más» abre el detalle en una
+// ventana, «Sorpréndeme» hace girar una ruleta entre las tarjetas y, al elegir, la tarjeta se revela arriba con sus
+// elecciones debajo («Cambiar de…» vuelve a la lista). El destello de lo pulsado y el aviso de paso completo se ponen
+// después de pintar, solo en el elemento que cambió (la página se vuelve a pintar entera en cada clic).
+const B_TIPO = { clase: ['clase', 'Tu clase', 'clase', 'esta clase', 'Elegida'], trasfondo: ['tf', 'Tu trasfondo', 'trasfondo', 'este trasfondo', 'Elegido'], especie: ['esp', 'Tu especie', 'especie', 'esta especie', 'Elegida'] };
+const B_DE_ACC = { clase: 'clase', tf: 'trasfondo', esp: 'especie' };
+const bUi = () => ui.b || (ui.b = { cambia: {}, busca: {}, fuente: {}, anim: '', ok: {} });
+const bSel = (d, tipo) => (tipo === 'clase' ? d.clase : tipo === 'trasfondo' ? d.tf && d.tf.id : d.esp && d.esp.id) || '';
+const B_DADO = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 2.5l8.5 4.9v9.2L12 21.5l-8.5-4.9V7.4z"/><path d="M12 2.5L7 11h10zM3.5 7.4L7 11l-3.5 5.6M20.5 7.4L17 11l3.5 5.6M7 11l5 10.5L17 11"/></svg>';
+const B_CHISPAS = Array.from({ length: 14 }, (_, i) => { const a = i / 14 * Math.PI * 2, r = 70 + (i % 3) * 26; return `<i style="--x:${Math.round(Math.cos(a) * r)}px;--y:${Math.round(Math.sin(a) * r * .8)}px;--t:${(i % 4) * 70}ms"></i>`; }).join('');
+function bCard(tipo, id, o, d, oculta) {
+  const on = bSel(d, tipo) === id, cl = CL[d.clase];
+  const ideal = !on && tipo === 'trasfondo' && cl && (o.car || []).some(k => cl.prin.includes(k));
+  return `<article class="opc-card b-card${on ? ' on' : ''}" data-n="${esc(fold(o.n))}" data-id="${esc(id)}"${oculta ? ' hidden' : ''}>
+    <button type="button" class="opc-top b-top" data-a="b-mas" data-k="${tipo}" data-v="${esc(id)}" aria-label="Aprender más sobre ${esc(o.n)}">${opcArte(tipo, id, o)}<span class="opc-nom"><span class="opc-src">${esc(opcFuente(tipo, id, o, true))}</span><b>${esc(o.n)}</b></span>${on ? `<span class="opc-ok">${B_TIPO[tipo][4]}</span>` : ideal ? '<span class="b-ideal">Ideal para tu clase</span>' : ''}</button>
+    <div class="opc-cuerpo">${qTags(opcTags(tipo, id, o))}<p>${esc(opcLema(tipo, o))}</p>
+      <div class="opc-acc"><button type="button" class="btn sm ghost" data-a="b-mas" data-k="${tipo}" data-v="${esc(id)}">Aprender más</button><button type="button" class="btn sm${on ? '' : ' primary'}" data-a="${B_TIPO[tipo][0]}" data-v="${esc(id)}">${on ? B_TIPO[tipo][4] + ' ✓' : 'Elegir'}</button></div></div>
+  </article>`;
+}
+function bLista(tipo, d) {
+  const U = bUi(), q = fold(U.busca[tipo] || ''), fu = U.fuente[tipo], grupos = qGrupos(tipo), sel = bSel(d, tipo);
+  const filtros = grupos.length > 1 ? `<div class="chips opc-chips"><button type="button" class="chip" data-a="b-fuente" data-k="${tipo}" data-v="" aria-pressed="${fu == null}">Todas</button>${grupos.map(([k]) => `<button type="button" class="chip" data-a="b-fuente" data-k="${tipo}" data-v="${esc(k)}" aria-pressed="${fu === k}">${esc(Q_FUENTE_CORTA[k] || k)}</button>`).join('')}</div>` : '';
+  const busca = tipo === 'clase' ? '' : `<label class="field opc-busca"><span>Buscar</span><input class="input" type="search" data-a="b-busca" data-k="${tipo}" value="${esc(U.busca[tipo] || '')}" placeholder="Escribe un nombre…" autocomplete="off"></label>`;
+  const cuerpo = grupos.filter(([k]) => fu == null || fu === k).map(([, l, xs]) => {
+    const vis = xs.some(([, o]) => !q || fold(o.n).includes(q));
+    return `<section class="opc-grupo"${vis ? '' : ' hidden'}>${l && grupos.length > 1 ? `<h3 class="opc-grupo-t">${esc(l)}</h3>` : ''}<div class="opc-grid b-grid">${xs.map(([id, o]) => bCard(tipo, id, o, d, q && !fold(o.n).includes(q))).join('')}</div></section>`;
+  }).join('');
+  const nada = q && !grupos.some(([k, , xs]) => (fu == null || fu === k) && xs.some(([, o]) => fold(o.n).includes(q)));
+  return `<div class="b-lista" data-k="${tipo}">
+    <div class="opc-filtros b-filtros">${busca}${filtros}<div class="b-filtros-acc">${sel ? `<button type="button" class="btn sm ghost" data-a="b-vuelve" data-k="${tipo}">Volver a mi ${B_TIPO[tipo][2]}</button>` : ''}<button type="button" class="btn sm gold b-azar" data-a="b-azar" data-k="${tipo}">${B_DADO}<span>Sorpréndeme</span></button></div></div>
+    ${cuerpo}<p class="muted small opc-nada"${nada ? '' : ' hidden'}>No hay ninguna con ese nombre.</p></div>`;
+}
+function bElegida(tipo, d) {
+  const id = bSel(d, tipo), o = qObj(tipo)[id]; if (!o) return '';
+  const nueva = bUi().anim === tipo;
+  return `<section class="b-elegida${nueva ? ' nueva' : ''}" data-k="${tipo}">
+    <div class="b-eleg-arte">${opcArte(tipo, id, o)}${nueva ? `<span class="b-chispas" aria-hidden="true">${B_CHISPAS}</span>` : ''}</div>
+    <div class="b-eleg-txt"><span class="b-sobre">${B_TIPO[tipo][1]}</span><span class="opc-src">${esc(opcFuente(tipo, id, o))}</span><h2>${esc(o.n)}</h2><p class="b-lema">${esc(opcLema(tipo, o))}</p>${qTags(opcTags(tipo, id, o))}
+      <div class="row"><button type="button" class="btn sm ghost" data-a="b-mas" data-k="${tipo}" data-v="${esc(id)}">Aprender más</button><button type="button" class="btn sm" data-a="b-cambia" data-k="${tipo}">Cambiar de ${B_TIPO[tipo][2]}</button></div></div>
+  </section>`;
+}
+function bPaso(tipo, d, det) { const sel = bSel(d, tipo); return sel && qObj(tipo)[sel] && !bUi().cambia[tipo] ? bElegida(tipo, d) + det : bLista(tipo, d); }
+// «Tu héroe»: las tres elecciones que dan forma al personaje, con su imagen; cada una lleva a su paso
+function bHeroe(d) {
+  const ids = stepIds(d), act = ids[d.paso];
+  const slot = tipo => {
+    const id = bSel(d, tipo), o = id && qObj(tipo)[id];
+    return `<button type="button" class="b-slot${o ? ' lleno' : ''}${act === tipo ? ' actual' : ''}" data-a="step" data-i="${ids.indexOf(tipo)}"><span class="b-slot-arte">${o ? opcArte(tipo, id, o) : '<span class="b-slot-q" aria-hidden="true">?</span>'}</span><span class="b-slot-t"><small>${Q_TIPOS[tipo][0]}</small><b>${o ? esc(o.n) : 'Sin elegir'}</b></span></button>`;
+  };
+  return `<div class="b-heroe" role="group" aria-label="Tu personaje">${slot('clase')}${slot('trasfondo')}${slot('especie')}</div>`;
+}
+function bModal(tipo, id) {
+  const o = qObj(tipo)[id]; if (!o) return; const on = bSel(draft, tipo) === id;
+  let cuerpo = ''; try { cuerpo = tipo === 'clase' ? qDetalleClase(id, o) : tipo === 'especie' ? qDetalleEspecie(id, o) : qDetalleTrasfondo(id, o); } catch (e) { console.error(e); }
+  openModal(`<button type="button" class="btn sm ghost modal-close" data-a="cerrar">Cerrar ✕</button>
+    <article class="b-modal"><div class="b-modal-arte">${opcArte(tipo, id, o)}<div class="b-modal-cab"><span class="opc-src">${esc(opcFuente(tipo, id, o))}</span><h2>${esc(o.n)}</h2><p class="opc-lema">${esc(opcLema(tipo, o))}</p></div></div>
+      ${qTags(opcTags(tipo, id, o))}<div class="opc-cuerpo-det b-modal-det">${cuerpo}</div>
+      <div class="row b-modal-acc"><button type="button" class="btn${on ? '' : ' primary'}" data-a="${B_TIPO[tipo][0]}" data-v="${esc(id)}">${on ? B_TIPO[tipo][1] + ' ✓' : 'Elegir ' + B_TIPO[tipo][3]}</button><button type="button" class="btn ghost" data-a="cerrar">Seguir mirando</button></div></article>`);
+}
+// «Sorpréndeme»: una ruleta que ilumina tarjetas al azar, cada vez más despacio, y elige la última
+function bAzar(tipo) {
+  const lista = document.querySelector(`.b-lista[data-k="${tipo}"]`); if (!lista || lista.dataset.gira) return;
+  const cards = [...lista.querySelectorAll('.b-card')].filter(c => !c.hidden && !c.closest('.opc-grupo[hidden]')); if (!cards.length) return;
+  const fin = cards[Math.floor(Math.random() * cards.length)];
+  const elige = () => { delete lista.dataset.gira; lista.classList.remove('girando'); const b = fin.querySelector(`.opc-acc [data-a="${B_TIPO[tipo][0]}"]`); if (b && fin.isConnected) b.click(); };
+  if (reducedMotion() || cards.length < 2) { elige(); return; }
+  const vh = window.innerHeight, vis = cards.filter(c => { const r = c.getBoundingClientRect(); return r.bottom > 80 && r.top < vh - 60; });
+  const giro = vis.length >= 2 ? vis : cards;
+  lista.dataset.gira = '1'; lista.classList.add('girando');
+  let n = 0, prev = null; const N = 14;
+  const paso = () => {
+    if (prev) prev.classList.remove('ruleta');
+    if (n >= N) { fin.classList.add('ruleta', 'ganadora'); fin.scrollIntoView({ block: 'center', behavior: 'smooth' }); setTimeout(elige, 1000); return; }
+    let c; do { c = giro[Math.floor(Math.random() * giro.length)]; } while (c === prev && giro.length > 1);
+    c.classList.add('ruleta'); prev = c; n++;
+    setTimeout(paso, 50 + n * n * 0.9);
+  };
+  paso();
+}
+// después de pintar: lleva la vista a la tarjeta recién elegida, hace destellar lo pulsado y celebra el paso completo
+function bTras(firma) {
+  if (currentRoute() !== 'crear') return; const U = bUi();
+  const st = document.querySelector('.builder .step[aria-current="step"]'), nav = st && st.parentElement;
+  if (nav && nav.scrollWidth > nav.clientWidth + 4) nav.scrollLeft = st.offsetLeft - nav.offsetLeft - (nav.clientWidth - st.offsetWidth) / 2;
+  if (U.anim) {
+    const e = document.querySelector('.b-elegida.nueva');
+    if (e) { const r = e.getBoundingClientRect(); if (r.top < 60 || r.top > window.innerHeight * .55) e.scrollIntoView({ block: 'start', behavior: reducedMotion() ? 'auto' : 'smooth' }); }
+    U.anim = '';
+  }
+  if (firma && !reducedMotion()) {
+    const el = [...document.querySelectorAll(`#main [data-a="${firma.a}"]`)].find(x => (x.dataset.p || '') === firma.p && (x.dataset.v || '') === firma.v && (x.dataset.k || '') === firma.k);
+    if (el) { el.classList.remove('b-pop'); void el.offsetWidth; el.classList.add('b-pop'); }
+  }
+  const id = stepIds(draft)[draft.paso]; if (!id || id === 'ficha') return;
+  const ok = !(missing(draft)[id] || []).length, antes = U.ok[id]; U.ok[id] = ok;
+  if (ok && antes === false && !reducedMotion()) document.querySelectorAll('.footbar .missing, .footbar [data-a="next"]').forEach(x => x.classList.add('b-logro'));
+}
+document.addEventListener('click', ev => {
+  if (currentRoute() !== 'crear') return;
+  const t = ev.target.closest && ev.target.closest('[data-a]'); if (!t) return;
+  const a = t.dataset.a, U = bUi();
+  if (/^b-/.test(a)) {
+    const k = t.dataset.k;
+    if (a === 'b-mas') { bModal(k, t.dataset.v); return; }
+    if (a === 'b-azar') { bAzar(k); return; }
+    if (a === 'b-fuente') { U.fuente[k] = t.dataset.v === '' || U.fuente[k] === t.dataset.v ? undefined : t.dataset.v; rerenderKeepScroll(); return; }
+    if (a === 'b-cambia' || a === 'b-vuelve') {
+      U.cambia[k] = a === 'b-cambia'; rerenderKeepScroll();
+      const el = document.querySelector(a === 'b-cambia' ? '.b-lista' : '.b-elegida'); if (el) el.scrollIntoView({ block: 'start', behavior: reducedMotion() ? 'auto' : 'smooth' });
+      return;
+    }
+    return;
+  }
+  if (a === 'step' || a === 'next' || a === 'prev') U.cambia = {};
+  const tipo = B_DE_ACC[a];
+  if (tipo && t.dataset.v) { U.cambia[tipo] = false; U.anim = tipo; if (t.closest('#modal')) closeModal(true); }
+  const firma = t.matches('.chip, .opt, .tab, .sp, .stepper button') ? { a, p: t.dataset.p || '', v: t.dataset.v || '', k: t.dataset.k || '' } : null;
+  setTimeout(() => bTras(firma), 0);
+}, true);
+document.addEventListener('change', () => { if (currentRoute() === 'crear') setTimeout(() => bTras(null), 0); }, true);
+document.addEventListener('input', ev => {
+  const t = ev.target; if (!t.dataset || t.dataset.a !== 'b-busca') return;
+  bUi().busca[t.dataset.k] = t.value; const q = fold(t.value), lista = t.closest('.b-lista'); if (!lista) return; let alguna = false;
+  lista.querySelectorAll('.opc-grupo').forEach(g => { let vis = false; g.querySelectorAll('.b-card').forEach(c => { const ok = !q || c.dataset.n.includes(q); c.hidden = !ok; if (ok) vis = true; }); g.hidden = !vis; if (vis) alguna = true; });
+  const nada = lista.querySelector('.opc-nada'); if (nada) nada.hidden = alguna;
+});
 render();
 initCloud();
 inicioCuenta();
