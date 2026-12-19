@@ -4255,36 +4255,60 @@ function rollFree(expr, label) {
 
 // ---------- dados 3D (open-dice-dnd, MIT) con respaldo a los clásicos ----------
 const DICE3D_URL = './lib/open-dice-dnd.es.js';
+const DICE3D_GLTF_URL = './lib/open-dice-dnd-gltf.es.js';
 const D3 = { pref: lsGet('forja-dados', '3d'), st: 'off', p: null, roller: null, mod: null, el: null, hideT: null, err: '' };
 // Diseño «Hielo» de los dados 3D. Las aristas son una capa de color (no hay metal verde) y en el d10/d100
 // solo se pintan los lados 1 y 2 de su triángulo: el lado 0 es la unión con el cinturón, en el mismo plano.
 const HIELO_NARANJA = '#F05A00', HIELO_BORDE = '#3A1200', HIELO_VERDE = '#7CF27A';
 function simboloHielo() {
   const t = ['M16.5 35.5H39.5V57L18.5 71V106', 'M102.5 35.5H79.5V57L100.5 71V106', 'M59.5 28.5V104'].map(d => `<path d="${d}"/>`).join('');
-  return 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="7.5 8.5 104 104"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><g stroke="${HIELO_BORDE}" stroke-width="13">${t}</g><g stroke="${HIELO_NARANJA}" stroke-width="9">${t}</g></g><circle cx="59.5" cy="13.5" r="6.5" fill="${HIELO_BORDE}"/><circle cx="59.5" cy="13.5" r="4.5" fill="${HIELO_NARANJA}"/></svg>`);
+  return 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="3.5 4 112 112"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><g stroke="${HIELO_BORDE}" stroke-width="19">${t}</g><g stroke="${HIELO_NARANJA}" stroke-width="9">${t}</g></g><circle cx="59.5" cy="13.5" r="9" fill="${HIELO_BORDE}"/><circle cx="59.5" cy="13.5" r="4.5" fill="${HIELO_NARANJA}"/></svg>`);
 }
-function registraHielo(mod) {
+// d20 «cristal de hielo» modelado con Sculta (lib/dado-hielo-d20.glb): núcleo icosaédrico #E1F2F6 traslúcido y 30 aristas
+// de tubo #7CF27A. Sus caras, etiquetas y envolvente salen de analyzeModelDie (400 tiradas, 96 puntos) y van aquí
+// precalculadas porque el análisis tarda unos 10 s; con 3000 tiradas de prueba cae justo (cada cara 4,2-5,6 %).
+const HIELO_D20_GLB = 'lib/dado-hielo-d20.glb';
+const HIELO_D20_MODELO = {"transform":{"scale":0.966201,"position":[0,0,0],"rotation":[0,0,0,1]},"hull":[[0,0.848218,-0.500347],[-0.010458,0.845277,0.510805],[0,0.845277,-0.515137],[0.010458,0.845277,0.510805],[-0.82436,0.536053,0],[0.013664,0.845277,-0.506007],[-0.00566,0.845277,0.514011],[-0.00566,0.845277,-0.514011],[0.834818,0.527676,0.010458],[-0.834818,0.527676,0.010458],[0.010458,0.836899,-0.525595],[0.010458,0.836899,0.525595],[-0.830539,0.528167,-0.016735],[0.834818,0.527676,-0.010458],[-0.019324,0.836899,0.519671],[0,0.836899,-0.527676],[0.830539,0.528167,0.016735],[-0.836899,0.527676,0],[0.019324,0.836899,-0.519671],[0,0.836899,0.527676],[-0.019324,0.836899,-0.519671],[0.836899,0.527676,0],[-0.830539,0.528167,0.016735],[0.011,0.828528,-0.532179],[0.511348,0.018957,0.841402],[-0.842558,0.515137,-0.013664],[0.842558,0.515137,-0.013664],[-0.511348,0.018957,0.841402],[-0.514011,0.01479,-0.842558],[0.842558,0.515137,0.013664],[-0.842558,0.515137,0.013664],[0.514011,0.01479,-0.842558],[0.500347,0.01479,0.845277],[-0.531021,0.012875,-0.829244],[0.845277,0.515137,0],[-0.525595,0.01479,0.834818],[0.500347,0.01479,-0.845277],[0.525595,0.01479,0.834818],[-0.845277,0.515137,0],[0.531021,0.012875,-0.829244],[-0.500347,0,0.848218],[-0.515137,0,-0.845277],[0.845277,0.500347,0.01479],[-0.536053,0,0.82436],[0.515137,0,-0.845277],[0.515137,0,0.845277],[-0.536053,0,-0.82436],[0.845277,0.500347,-0.01479],[-0.515137,0,0.845277],[0.527676,0,0.836899],[-0.848218,-0.500347,0],[0.527676,0,-0.836899],[0.500347,0,0.848218],[-0.527676,0,-0.836899],[0.848218,-0.500347,0],[-0.527676,0,0.836899],[0.500347,0,-0.848218],[-0.845277,-0.500347,-0.01479],[0.531021,-0.012875,-0.829244],[-0.514011,-0.01479,0.842558],[-0.514011,-0.01479,-0.842558],[0.842558,-0.515137,0.013664],[-0.842558,-0.515137,0.013664],[0.514011,-0.01479,-0.842558],[0.514011,-0.01479,0.842558],[-0.840244,-0.513222,-0.019673],[0.845277,-0.515137,0],[-0.525595,-0.01479,0.834818],[0,-0.82436,-0.536053],[0.525595,-0.01479,0.834818],[-0.845277,-0.515137,0],[0.525595,-0.01479,-0.834818],[0,-0.82436,0.536053],[-0.525595,-0.01479,-0.834818],[0.011,-0.828528,-0.532179],[0.011,-0.828528,0.532179],[-0.834818,-0.527676,-0.010458],[0.834818,-0.527676,-0.010458],[-0.010458,-0.836899,0.525595],[-0.010458,-0.836899,-0.525595],[0.834818,-0.527676,0.010458],[-0.834818,-0.527676,0.010458],[0.019324,-0.836899,-0.519671],[0,-0.836899,0.527676],[-0.020969,-0.83739,-0.517082],[0.836899,-0.527676,0],[-0.020969,-0.83739,0.517082],[0,-0.836899,-0.527676],[0.010458,-0.845277,0.510805],[-0.82436,-0.536053,0],[0.010458,-0.845277,-0.510805],[-0.00566,-0.845277,0.514011],[-0.00566,-0.845277,-0.514011],[0.013664,-0.845277,0.506007],[-0.013664,-0.845277,0.506007],[0,-0.848218,-0.500347]],"faces":[{"value":7,"up":[0.002095,-0.359257,-0.933236]},{"value":13,"up":[-0.578652,0.577217,0.576179]},{"value":18,"up":[-0.576543,0.579004,-0.5765]},{"value":17,"up":[0,0.354135,-0.935194]},{"value":19,"up":[-0.933331,0.002563,-0.359009]},{"value":16,"up":[0.578429,0.577406,-0.576213]},{"value":9,"up":[0.935285,-0.000451,-0.353896]},{"value":6,"up":[-0.576129,-0.578276,-0.577644]},{"value":1,"up":[-0.359332,-0.933209,-0.001133]},{"value":10,"up":[0.354638,-0.935003,0.000948]},{"value":11,"up":[-0.359332,0.933209,0.001133]},{"value":2,"up":[0.934766,-0.002897,0.355253]},{"value":8,"up":[0.577595,-0.577041,-0.577415]},{"value":5,"up":[-0.578804,-0.576206,0.577038]},{"value":3,"up":[0.577745,-0.576017,0.578286]},{"value":14,"up":[5.5e-05,0.354106,0.935205]},{"value":20,"up":[0.355244,0.934771,0.002092]},{"value":15,"up":[0.578353,0.577394,0.576302]},{"value":4,"up":[0.002503,-0.357788,0.933799]},{"value":12,"up":[-0.933496,0.002556,0.358578]}],"labels":[{"value":7,"position":[0.004017,-0.27371,-0.717352],"normal":[0.050854,-0.381716,-0.92288],"up":[0.021002,0.92428,-0.381137],"size":0.368973},{"value":13,"position":[-0.447031,0.440927,0.441904],"normal":[-0.578634,0.54308,0.608479],"up":[0.374243,0.839681,-0.393546],"size":0.367647},{"value":18,"position":[-0.447682,0.439119,-0.443061],"normal":[-0.599778,0.546009,-0.584929],"up":[0.390895,0.83778,0.381217],"size":0.368793},{"value":17,"position":[-0.000159,0.277676,-0.715837],"normal":[-0.026205,0.317868,-0.947773],"up":[0.008785,0.948135,0.317747],"size":0.368139},{"value":19,"position":[-0.719261,0.004717,-0.268711],"normal":[-0.968434,0.002869,-0.249253],"up":[0.002778,0.999996,0.000715],"size":0.36501},{"value":16,"position":[0.444748,0.441158,-0.443956],"normal":[0.538281,0.56197,-0.628048],"up":[-0.365707,0.827158,0.426695],"size":0.375343},{"value":9,"position":[0.715363,-1.5e-05,-0.278916],"normal":[0.927802,-0.000852,-0.373072],"up":[0.000791,1,-0.000318],"size":0.362654},{"value":6,"position":[-0.444757,-0.442763,-0.442342],"normal":[-0.532393,-0.56976,-0.626045],"up":[-0.369106,0.821811,-0.434035],"size":0.372202},{"value":1,"position":[-0.269196,-0.719076,-0.006578],"normal":[-0.388058,-0.919373,-0.064538],"up":[0.025097,0.059459,-0.997915],"size":0.364346},{"value":10,"position":[0.279484,-0.715146,-0.003564],"normal":[0.358772,-0.933425,-0.000446],"up":[-0.00016,0.000416,-1],"size":0.368243},{"value":11,"position":[-0.268826,0.719218,-0.00172],"normal":[-0.365734,0.930458,-0.022065],"up":[0.008072,-0.020536,-0.999757],"size":0.365052},{"value":2,"position":[0.716948,-0.007434,0.274768],"normal":[0.931805,-0.009923,0.362824],"up":[0.009246,0.999951,0.0036],"size":0.365414},{"value":8,"position":[0.440281,-0.444362,-0.445218],"normal":[0.506457,-0.562368,-0.653638],"up":[0.344443,0.826887,-0.444541],"size":0.370096},{"value":5,"position":[-0.444803,-0.442948,0.442111],"normal":[-0.545576,-0.557998,0.625288],"up":[-0.366853,0.829842,0.420453],"size":0.372577},{"value":3,"position":[0.440761,-0.446318,0.442783],"normal":[0.559827,-0.583703,0.58812],"up":[0.402445,0.811968,0.422784],"size":0.37637},{"value":14,"position":[-0.004529,0.27188,0.718051],"normal":[-0.001441,0.29802,0.954559],"up":[0.00045,0.95456,-0.298019],"size":0.371268},{"value":20,"position":[0.278927,0.715359,-0.000944],"normal":[0.344525,0.938777,0.0004],"up":[0.000138,0.000375,-1],"size":0.370017},{"value":15,"position":[0.444442,0.441264,0.444156],"normal":[0.578145,0.543559,0.608516],"up":[-0.374395,0.839371,-0.394063],"size":0.370679},{"value":4,"position":[0.001355,-0.269153,0.719092],"normal":[0.03752,-0.375266,0.926158],"up":[0.01519,0.926917,0.374958],"size":0.372431},{"value":12,"position":[-0.719756,8.3e-05,0.267417],"normal":[-0.952173,-0.005452,0.305512],"up":[-0.005191,0.999985,0.001666],"size":0.366795}]};
+async function cargaD20Cristal(mod) {
+  if (typeof mod.setModelLoader !== 'function') return null;
+  const intento = (async () => {
+    const { createGltfModelLoader } = await import(DICE3D_GLTF_URL);
+    const carga = createGltfModelLoader(); await carga(HIELO_D20_GLB); return carga;
+  })();
+  const carga = await Promise.race([intento, new Promise(r => setTimeout(() => r(null), 5000))]).catch(() => null);
+  if (!carga) return null;
+  mod.setModelLoader(carga);
+  return { src: HIELO_D20_GLB, ...HIELO_D20_MODELO, numeral: { color: HIELO_NARANJA, outline: { color: HIELO_BORDE, width: 0.1 } } };
+}
+function registraHielo(mod, d20Modelo) {
   try {
     const v = (s, j) => { const a = Math.PI * 2 * j / s; return (Math.cos(a) * 0.975).toFixed(4) + ' ' + (Math.sin(a) * 0.975).toFixed(4); };
     const lado = (s, j) => ({ d: 'M ' + v(s, j) + ' L ' + v(s, (j + 1) % s), stroke: 0.16, fill: false });
     const todos = s => Array.from({ length: s }, (_, j) => lado(s, j));
     try { mod.registerDecorArt('borde-hielo', { tri: todos(3), triCorners: todos(3), square: todos(4), pent: todos(5), kite: [lado(3, 1), lado(3, 2)] }); } catch (_) { /* ya estaba registrada */ }
     // el d20 lleva vetas más suaves y contorno más grueso para que sus números, más pequeños, se lean bien
-    const diseno = (id, vetas, contorno, escala = 1) => mod.registerDiceSet({
+    const diseno = (id, vetas, contorno, escala = 1, modelo = null) => mod.registerDiceSet({
       id, name: 'Hielo', family: 'glass',
       body: { color: '#9FD8F0', depthColor: '#1F6E9E', vignette: 0.9, texture: { kind: 'veins', color2: '#F4FCFF', contrast: vetas, scale: 3, perFace: true }, envMapIntensity: 1.6 },
       edge: { metal: 'bronze' }, // marca: el bisel de bronce se tiñe de verde en tiñeHielo
       numeral: { color: HIELO_NARANJA, style: 'flat', outline: { color: HIELO_BORDE, width: contorno }, scale: escala },
       decor: [{ art: 'borde-hielo', color: HIELO_VERDE, relief: 0 }],
-      decals: { d20: { '20': { src: simboloHielo(), scale: 0.62 } } },
+      decals: { d20: { '20': { src: simboloHielo(), scale: modelo ? 1.08 : 0.67 } } },
+      ...(modelo ? { models: { d20: modelo } } : {}),
       swatch: ['#9FD8F0', HIELO_VERDE, HIELO_NARANJA],
     }, { replace: true });
-    diseno('hielo', 0.55, 0.07); diseno('hielo-d20', 0.3, 0.09); diseno('hielo-d4', 0.4, 0.1, 1.9);
+    diseno('hielo', 0.55, 0.07); diseno('hielo-d4', 0.4, 0.1, 1.9);
+    D3.d20Cristal = false;
+    if (d20Modelo) { try { diseno('hielo-d20', 0.3, 0.09, 1, d20Modelo); D3.d20Cristal = true; } catch (_) { /* sin modelo: el d20 de siempre */ } }
+    if (!D3.d20Cristal) diseno('hielo-d20', 0.3, 0.09);
     return true;
   } catch (_) { return false; }
 }
 // La librería solo admite biseles de metal; los del diseño Hielo (bronce) se tiñen de verde, y su d20 se agranda un poco.
 function tiñeHielo(o) {
+  if (D3.d20Cristal && o && !o.isMesh && typeof o.getObjectByName === 'function' && !o.userData.hieloGrande && o.getObjectByName('nucleo')) {
+    o.scale.multiplyScalar(1.15); o.userData.hieloGrande = true; return;
+  }
   const mats = o && o.isMesh && Array.isArray(o.material) ? o.material : null; const e = mats && mats[0];
   if (!e || !e.color || e.metalness !== 1 || e.color.getHexString() !== 'b07a3a') return;
   e.color.set(HIELO_VERDE); e.metalness = 0.25; e.roughness = 0.3;
@@ -4305,7 +4329,7 @@ function loadDice3d() {
     const mod = await import(DICE3D_URL);
     const el = document.createElement('div'); el.id = 'dice3d'; el.setAttribute('aria-hidden', 'true');
     document.body.appendChild(el);
-    D3.mod = mod; D3.el = el; D3.set = registraHielo(mod) ? 'hielo' : null;
+    D3.mod = mod; D3.el = el; D3.set = registraHielo(mod, await cargaD20Cristal(mod)) ? 'hielo' : null;
     D3.roller = new mod.DiceRoller({ container: el, throwSpeed: 15, throwSpin: 20 });
     if (D3.set) {
       const sc = D3.roller.scene;
