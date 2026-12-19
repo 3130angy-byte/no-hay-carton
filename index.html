@@ -1188,6 +1188,125 @@ body.vt-full .vt-turno { top: 58px; }
 .vt-vb[aria-pressed="true"] { box-shadow: inset 0 0 0 1px var(--gold-hi); }
 @media (max-width: 760px) { .vt-vb span { display: none; } .vt-vb { padding: 6px 8px; } }
 body.vt-full .vt-pubw { top: 60px; }
+
+/* ---------- v60 · diseño arcano, etapa 2: tablero a pantalla completa con barras flotantes (como en Owlbear) ---------- */
+body.vt-on.vt-full header.top, body.vt-on .vt-bar, body.vt-on .vt-mini, .vt-zoom [data-a="v5-full"], .vt-zoom [data-a="v6-tira"], body.vt-on #comb-dock.plegado { display: none !important; }
+body.vt-on.vt-full main { padding: 0; max-width: none; }
+body.vt-on .vt-cuerpo, body.vt-on .vt-cuerpo.con-panel { grid-template-columns: minmax(0, 1fr); gap: 0; }
+body.vt-on .vt-tab { border: 0; border-radius: 0; background: #05050f; }
+body.vt-on .vt-tab.vacio { background: radial-gradient(900px 600px at 72% 18%, rgba(112,72,222,.2), transparent 70%), radial-gradient(700px 500px at 10% 90%, rgba(40,80,200,.14), transparent 70%), repeating-linear-gradient(45deg, #060612 0 14px, #080817 14px 28px); }
+/* cristal de noche con doble línea dorada recta */
+.vt-tab .vt-herr, .vt-tab .vt-zoom, .v8-acc, .v8-pill, .v8-menu, body.vt-on .vt-tab .vt-opc, .vt-tab .vt-sel, .vt-tab .vt-tb, .vt-tab .vt-tbm, .vt-tab .vt-pubw, .vt-tab .vt-turno, .vt-tab .vt-tira, body.vt-on .vt-panel, .vt-tab .vt-msg, body.vt-on #comb-dock, body.vt-on #mesa-panel {
+  background: rgba(10,9,28,.94); border: 1px solid var(--gold); border-radius: 0;
+  box-shadow: inset 0 0 0 3px rgba(10,9,28,.94), inset 0 0 0 4px rgba(214,162,58,.3), 0 12px 30px rgba(2,2,12,.7), 0 0 26px rgba(123,92,255,.14);
+}
+body.vt-on .vt-panel, body.vt-on .vt-tab .vt-opc { background: var(--corners), rgba(10,9,28,.95); }
+/* barras de botones: herramientas (izquierda), acciones (derecha) y zoom (abajo a la derecha) */
+.vt-tab .vt-herr, .vt-tab .vt-zoom, .v8-acc { display: grid; gap: 3px; padding: 7px; }
+body.vt-on .vt-tab .vt-herr { left: 12px; top: 74px; }
+.v8-sala { left: 12px; top: 12px; } .v8-acc { right: 12px; top: 12px; }
+.vt-tab .vt-zoom { right: 12px; bottom: 12px; }
+.vt-tab .vt-herr button, .vt-tab .vt-zoom button, .v8-acc button { position: relative; width: 42px; height: 42px; border-radius: 0; border: 1px solid transparent; background: none; color: var(--gold-hi); display: grid; place-items: center; padding: 0; cursor: pointer; transition: background-color .15s, border-color .15s, box-shadow .15s; }
+.vt-tab .vt-herr svg, .vt-tab .vt-zoom svg, .v8-acc svg { width: 22px; height: 22px; }
+.vt-tab .vt-herr button:hover, .vt-tab .vt-zoom button:hover, .v8-acc button:hover { border-color: var(--gold); color: var(--gold-hi); background: rgba(123,92,255,.16); box-shadow: 0 0 14px rgba(123,92,255,.38); }
+.vt-tab .vt-herr button[aria-pressed="true"], .vt-tab .vt-zoom button[aria-pressed="true"], .v8-acc button[aria-pressed="true"] { background: linear-gradient(180deg, #b8291f, #74150f); border-color: var(--gold-hi); color: #fff3dc; box-shadow: inset 0 0 0 2px #74150f, inset 0 0 0 3px rgba(255,226,170,.55), 0 0 16px rgba(214,40,30,.35); }
+.vt-tab .vt-herr button:focus-visible, .vt-tab .vt-zoom button:focus-visible, .v8-acc button:focus-visible, .v8-pill:focus-visible, .v8-mi:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
+.v8-sep { display: block; height: 1px; margin: 4px 6px; background: linear-gradient(90deg, transparent, rgba(214,162,58,.75), transparent); }
+.v8-n { position: absolute; right: -7px; top: -7px; min-width: 18px; height: 18px; padding: 0 4px; background: var(--red); border: 1px solid var(--gold-hi); color: #fff3dc; font: 700 .68rem/16px var(--font-ui); text-align: center; pointer-events: none; }
+/* el nombre de cada botón, en un rótulo al lado (a la derecha en las herramientas, a la izquierda en las acciones y el zoom) */
+@media (hover: hover) {
+  .vt-herr button[data-tip]::after, .vt-zoom button[data-tip]::after, .v8-acc button[data-tip]::after {
+    content: attr(data-tip); position: absolute; top: 50%; left: calc(100% + 12px); transform: translate(-5px, -50%); opacity: 0; pointer-events: none; white-space: nowrap; z-index: 3;
+    background: #0b0a1f; color: var(--fg); border: 1px solid var(--gold); box-shadow: inset 0 0 0 2px #0b0a1f, inset 0 0 0 3px rgba(214,162,58,.3), 0 6px 16px rgba(0,0,0,.6);
+    padding: 5px 11px; font: 600 .8rem/1.2 var(--font-ui); letter-spacing: .02em; transition: opacity .12s, transform .12s;
+  }
+  .vt-zoom button[data-tip]::after, .v8-acc button[data-tip]::after { left: auto; right: calc(100% + 12px); transform: translate(5px, -50%); }
+  .vt-herr button[data-tip]:hover::after, .vt-zoom button[data-tip]:hover::after, .v8-acc button[data-tip]:hover::after,
+  .vt-herr button[data-tip]:focus-visible::after, .vt-zoom button[data-tip]:focus-visible::after, .v8-acc button[data-tip]:focus-visible::after { opacity: 1; transform: translate(0, -50%); }
+}
+/* sello de la sala (arriba a la izquierda) y su menú */
+.v8-pill { display: flex; align-items: center; gap: 11px; max-width: min(360px, calc(100vw - 96px)); min-height: 50px; padding: 6px 12px 6px 9px; color: var(--fg); cursor: pointer; text-align: left; font: inherit; transition: border-color .15s, box-shadow .15s; }
+.v8-pill:hover { border-color: var(--gold-hi); box-shadow: inset 0 0 0 3px rgba(10,9,28,.94), inset 0 0 0 4px rgba(242,199,92,.45), 0 12px 30px rgba(2,2,12,.7), 0 0 24px rgba(123,92,255,.35); }
+.v8-sello { flex: none; width: 30px; height: 30px; margin: 0 3px; display: grid; place-items: center; transform: rotate(45deg); background: radial-gradient(circle at 35% 30%, #c02a20, var(--red-deep) 75%); border: 1.5px solid var(--gold); box-shadow: inset 0 0 0 2px #2a0806; color: var(--gold-hi); }
+.v8-sello svg { width: 17px; height: 17px; transform: rotate(-45deg); stroke-width: 5; }
+.v8-pill.vista .v8-sello { box-shadow: inset 0 0 0 2px #2a0806, 0 0 14px rgba(242,199,92,.65); }
+.v8-pt { display: grid; min-width: 0; line-height: 1.2; }
+.v8-pt b { font: 700 .98rem var(--font-head); color: var(--gold-hi); letter-spacing: .03em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.v8-pt small { font-size: .74rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.v8-pill > svg:last-child { width: 18px; height: 18px; flex: none; color: var(--gold); transition: transform .15s; }
+.v8-pill[aria-expanded="true"] > svg:last-child { transform: rotate(180deg); }
+.v8-menu { position: absolute; left: 0; top: calc(100% + 8px); width: 290px; max-width: calc(100vw - 24px); display: grid; gap: 2px; padding: 9px; animation: v8-baja .15s ease-out; }
+.v8-mi { display: flex; align-items: center; gap: 11px; padding: 8px 10px; border: 1px solid transparent; background: none; color: var(--fg); text-decoration: none; text-align: left; font: 600 .9rem/1.2 var(--font-ui); cursor: pointer; }
+.v8-mi svg { width: 19px; height: 19px; flex: none; color: var(--gold); }
+.v8-mi:hover, .v8-mi:focus-visible { border-color: var(--gold); background: rgba(123,92,255,.16); }
+.v8-mi.pri { background: linear-gradient(180deg, #b8291f, #74150f); border-color: var(--gold); color: #fff3dc; box-shadow: inset 0 0 0 2px #74150f, inset 0 0 0 3px rgba(255,226,170,.5); } .v8-mi.pri svg { color: #fff3dc; }
+.v8-est { padding: 6px 10px 2px; font-size: .78rem; color: var(--muted); }
+/* panel encima del tablero (se abre desde la barra de la derecha) */
+body.vt-on .vt-panel { position: absolute; z-index: 960; top: 12px; right: 70px; bottom: 12px; width: min(350px, calc(100% - 160px)); max-height: none; padding: 14px 16px; animation: v8-panel .18s ease-out; }
+body.vt-on .vt-panel[hidden] { display: none; }
+.v8-ph { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--line-hi); }
+.v8-ph b { font: 700 1.05rem var(--font-head); color: var(--gold-hi); letter-spacing: .04em; }
+.v8-x { flex: none; width: 32px; height: 32px; display: grid; place-items: center; background: none; border: 1px solid var(--line-hi); color: var(--gold-hi); cursor: pointer; padding: 0; } .v8-x:hover { border-color: var(--gold); background: rgba(123,92,255,.16); } .v8-x svg { width: 16px; height: 16px; }
+/* opciones de cada herramienta: se despliegan junto a la barra de la izquierda */
+body.vt-on .vt-tab .vt-opc { left: 76px; top: 74px; width: min(310px, calc(100% - 160px)); max-height: calc(100% - 90px); padding: 12px 14px; animation: v8-sale .16s ease-out; }
+/* combate e historial: flotan a la izquierda de la barra de acciones */
+@media (min-width: 761px) {
+  body.vt-on.vt-full #comb-dock, body.vt-on.vt-full #mesa-panel { top: calc(var(--vt-y, 0px) + 12px); right: calc(var(--vt-r, 0px) + 70px); max-height: calc(var(--vt-hh, 100vh) - 24px); animation: v8-panel .18s ease-out; }
+}
+/* avisos de arriba, tira de escenarios, ficha elegida y su barra */
+body.vt-on .vt-tab .vt-pubw { top: 12px; }
+body.vt-on.vt-full .vt-tab .vt-turno { top: 12px; left: 390px; right: 76px; max-width: none; }
+body.vt-on.vt-full.comb-on:not(.comb-plegado) .vt-tab .vt-turno { right: 420px; }
+body.vt-on.vt-full .vt-tab:has(#vt-pubw:not([hidden])) .vt-turno { top: 66px; }
+body.vt-on .vt-tab .vt-tira { left: 76px; right: 70px; bottom: 12px; }
+body.vt-on .vt-tab .vt-sel { left: 76px; right: 76px; }
+body.vt-on .vt-tab .vt-pubw { top: 12px; }
+.vt-tab .vt-tb { border-radius: 0; padding: 4px; gap: 2px; } .vt-tab .vt-tb button { border-radius: 0; }
+.vt-tab .vt-tb button[aria-pressed="true"], .vt-tab .vt-tb button[aria-expanded="true"] { background: linear-gradient(180deg, #b8291f, #74150f); border-color: var(--gold-hi); }
+.vt-tab .vt-rot, .vt-tab .vt-ld, .vt-tab .vt-tc-p, .vt-tab .vt-est, .vt-visto, .vt-li > button:first-child, .vt-tc-a, .vt-tc-m, .vt-min, .vt-esc, .vt-fs, .vt-rb, .vt-ls button, .vt-tab .vt-rot[data-g]:not([data-g=""])::after { border-radius: 0; }
+.vt-esc.on, .vt-tc.on .vt-tc-a { box-shadow: inset 0 0 0 2px rgba(10,9,28,.9), inset 0 0 0 3px rgba(242,199,92,.45); }
+.vt-tab .vt-msg { color: var(--fg); }
+@keyframes v8-baja { from { opacity: 0; transform: translateY(-6px); } }
+@keyframes v8-sale { from { opacity: 0; transform: translateX(-8px); } }
+@keyframes v8-panel { from { opacity: 0; transform: translateX(14px); } }
+@keyframes v8-sube { from { opacity: 0; transform: translateY(18px); } }
+@media (max-width: 1180px) { .v8-pill { max-width: 280px; } body.vt-on.vt-full .vt-tab .vt-turno { left: 310px; } }
+@media (max-width: 760px) {
+  .v8-sala { left: 8px; top: 8px; } .v8-acc { right: 8px; top: 8px; padding: 5px; } .vt-tab .vt-zoom { right: 8px; bottom: 8px; padding: 5px; }
+  .v8-pill { max-width: calc(100vw - 80px); min-height: 46px; } .v8-sello { width: 26px; height: 26px; }
+  body.vt-on .vt-tab .vt-herr { top: 66px; left: 8px; padding: 5px; max-height: calc(100% - 140px); overflow-y: auto; scrollbar-width: none; }
+  .vt-tab .vt-herr button, .vt-tab .vt-zoom button, .v8-acc button { width: 38px; height: 38px; }
+  body.vt-on .vt-panel { left: 8px; right: 8px; top: auto; bottom: 8px; width: auto; max-height: 62%; animation-name: v8-sube; }
+  body.vt-on .vt-tab .vt-opc { left: 60px; right: 60px; top: 64px; width: auto; }
+  body.vt-on.vt-full .vt-tab .vt-turno, body.vt-on.vt-full.comb-on:not(.comb-plegado) .vt-tab .vt-turno { top: 64px; left: 60px; right: 60px; }
+  body.vt-on .vt-tab .vt-tira { left: 8px; right: 60px; bottom: 8px; } body.vt-on .vt-tab .vt-sel { left: 60px; right: 60px; bottom: 8px; }
+}
+@media (max-height: 520px) { .vt-tab .vt-zoom { display: none; } }
+@media (prefers-reduced-motion: reduce) { .v8-menu, body.vt-on .vt-panel, body.vt-on .vt-tab .vt-opc, body.vt-on #comb-dock, body.vt-on #mesa-panel { animation: none; } }
+
+/* v60b · con el panel abierto, el combate y el historial se ponen a su lado; la tira y el aviso del centro le dejan sitio */
+.v8-acc button.vivo:not([aria-pressed="true"]) { color: #ff8a6a; box-shadow: inset 0 0 0 1px rgba(214,40,30,.55), 0 0 12px rgba(214,40,30,.3); }
+@media (min-width: 761px) {
+  body.vt-on.vt-full:has(.vt-cuerpo.con-panel) #comb-dock, body.vt-on.vt-full:has(.vt-cuerpo.con-panel) #mesa-panel { right: calc(var(--vt-r, 0px) + 432px); }
+  body.vt-on.vt-full.comb-on:not(.comb-plegado):has(.vt-cuerpo.con-panel) #mesa-panel { right: calc(var(--vt-r, 0px) + 764px); }
+  body.vt-on .vt-cuerpo.con-panel .vt-tab .vt-tira { right: 432px; }
+  body.vt-on .vt-cuerpo.con-panel .vt-tab .vt-msg { left: calc(50% - 180px); }
+  body.vt-on .vt-cuerpo.con-panel .vt-tab .vt-sel { right: 432px; }
+}
+
+/* v60c · el aviso del turno deja sitio al panel; en el móvil: publicar bajo el sello, opciones como hoja de abajo y el panel sin el zoom encima */
+@media (min-width: 761px) { body.vt-on.vt-full .vt-cuerpo.con-panel .vt-tab .vt-turno { right: 432px; } }
+@media (max-width: 760px) {
+  body.vt-on .vt-tab .vt-pubw { top: 62px; left: 60px; right: 60px; transform: none; margin: 0 auto; width: fit-content; padding: 4px; }
+  body.vt-on .vt-tab .vt-pubw small, body.vt-on .vt-tab .vt-pubw:has(button[disabled]) { display: none; }
+  body.vt-on.vt-full .vt-tab:has(#vt-pubw .btn.primary) .vt-turno { top: 112px; }
+  body.vt-on .vt-tab .vt-opc { top: auto; bottom: 8px; left: 60px; right: 60px; width: auto; max-height: 46%; animation-name: v8-sube; }
+  body.vt-on .vt-tab:has(#vt-opc:not([hidden])) .vt-tira, body.vt-on .vt-cuerpo.con-panel .vt-tab .vt-tira, body.vt-on .vt-cuerpo.con-panel .vt-tab .vt-zoom { display: none; }
+  body.vt-on .vt-panel { z-index: 980; }
+}
+
+@media (min-width: 761px) { body.vt-on.vt-full:has(#mesa-panel:not([hidden])) .vt-tab .vt-turno { right: 476px; } }
+@media (max-width: 760px) { body.vt-on.vt-full #mesa-panel { top: auto; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); left: 8px; right: 8px; width: auto; max-height: 62vh; animation: v8-sube .18s ease-out; } }
 </style>
 
 <header class="top">
@@ -7587,7 +7706,7 @@ function vtMonta() {
   document.body.classList.add('vt-on'); document.body.classList.toggle('vt-full', !!VTT.full); const tab = document.getElementById('vt-tab'); VTT.el = tab; VTT.pt.clear(); VTT.drag = null; if (!tab) return;
   vtAlto(); if (VTT.ro) VTT.ro.disconnect(); VTT.ro = new ResizeObserver(() => vtPideGrid()); VTT.ro.observe(tab);
   tab.addEventListener('pointerdown', vtDown); tab.addEventListener('pointermove', vtMove); tab.addEventListener('pointerup', vtUp); tab.addEventListener('pointercancel', vtUp); tab.addEventListener('wheel', vtWheel, { passive: false }); V3.listo = false; v3Recibe(); tab.addEventListener('contextmenu', e => e.preventDefault());
-  if (vtDM()) vtCarga(); vtCargaLib(); vtCfg(); v5Monta(); v6Monta(); v7Monta(); const p = vtPub(); if (p && p.map) vtImg(p.map, true); vtPinta(true);
+  if (vtDM()) vtCarga(); vtCargaLib(); vtCfg(); v5Monta(); v6Monta(); v7Monta(); v8Monta(); const p = vtPub(); if (p && p.map) vtImg(p.map, true); vtPinta(true);
 }
 function vtDesmonta() { if (!document.body.classList.contains('vt-on')) return; document.body.classList.remove('vt-on', 'vt-cambia', 'vt-full'); if (VTT.ro) { VTT.ro.disconnect(); VTT.ro = null; } VTT.el = null; VTT.drag = null; [...VTT.pend, ...VTT.pendJ].forEach(id => vtBorrador(id, true)); }
 function vtAlto() { const c = document.getElementById('vt-cuerpo'); if (!c) return; if (document.body.classList.contains('vt-full')) { c.style.setProperty('--vt-h', window.innerHeight + 'px'); return; } const t = c.getBoundingClientRect().top + window.scrollY; c.style.setProperty('--vt-h', Math.max(380, window.innerHeight - t - 12) + 'px'); }
@@ -7597,9 +7716,9 @@ function vtPinta(todo) { vtBotonPub();
   document.getElementById('vt-cuerpo').classList.toggle('con-panel', !!VTT.panel);
   const msg = document.getElementById('vt-msg'); let tx = '';
   if (dm && !VTT.esc) tx = VTT.err ? 'No se pudieron cargar tus escenas. Revisa tu conexión y vuelve a entrar.' : 'Cargando tus escenas…';
-  else if (!E) tx = dm ? 'Crea tu primera escena con el botón «Nueva escena» del panel.' : VIVO.listo ? 'El DM todavía no muestra ninguna escena.' : 'Conectando con la mesa…';
+  else if (!E) tx = dm ? 'Crea tu primera escena: abre «Escenas» en la barra de la derecha y pulsa «Nueva escena».' : VIVO.listo ? 'El DM todavía no muestra ninguna escena.' : 'Conectando con la mesa…';
   const mi = E && E.map ? vtImg(E.map, true) : null; if (mi && mi.st === 'carga') tx = 'Cargando el mapa…' + (mi.p ? ' ' + Math.round(mi.p * 100) + ' %' : ''); else if (mi && mi.st === 'error') tx = 'No se pudo cargar el mapa (' + mi.code + '). Se volverá a intentar.';
-  if (!tx && E && !dm && E.vi.on && !E.sf && !vtToks(E).some(t => t.u === MESA.uid)) tx = 'Hay visión de personajes: pon tu ficha en la escena (panel) para ver.';
+  if (!tx && E && !dm && E.vi.on && !E.sf && !vtToks(E).some(t => t.u === MESA.uid)) tx = 'Hay visión de personajes: pon tu ficha en la escena (botón «Mi ficha en el tablero», a la derecha) para ver.';
   if (msg.textContent !== tx) msg.textContent = tx; msg.hidden = !tx;
   if (mi && mi.st === 'error') { clearTimeout(VTT.reint); VTT.reint = setTimeout(() => vtPinta(), 9000); }
   const f = document.getElementById('vt-fondo'), im = document.getElementById('vt-map'); VTT.el.classList.toggle('vacio', !E);
@@ -7607,7 +7726,7 @@ function vtPinta(todo) { vtBotonPub();
     f.style.width = E.w + 'px'; f.style.height = E.h + 'px'; f.style.background = E.bg; const u = mi && mi.st === 'ok' ? mi.u : ''; if (VTT.mapU !== u || im.dataset.r !== E.map) { if (u) im.src = u; else im.removeAttribute('src'); VTT.mapU = u; im.dataset.r = E.map; } im.hidden = !u; im.style.width = E.w + 'px'; im.style.height = E.h + 'px';
     if (VTT.camDe !== E.id) { VTT.camDe = E.id; const c = VTT.cams.get(E.id); if (c) VTT.cam = c; else vtFit(); VTT.cams.set(E.id, VTT.cam); }
   } else { f.style.width = f.style.height = '0px'; im.hidden = true; }
-  vtCam(); vtFichas(E); vtSel(E); vtTurno(E); v3Opc(); vtPanel(todo); v5Pinta(E); v6Todo(); v7Barra();
+  vtCam(); vtFichas(E); vtSel(E); vtTurno(E); v3Opc(); vtPanel(todo); v5Pinta(E); v6Todo(); v7Barra(); v8Pinta(E);
   VTT.el.querySelectorAll('[data-a="vt-herr"]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === VTT.herr))); VTT.el.dataset.h = VTT.herr; vtSup();
 }
 function vtTurno(E) {
@@ -7682,13 +7801,14 @@ function vtPanel(forzar) {
 }
 function vtPanelJug() {
   const E = vtEsc(); const mio = E && vtToks(E).find(t => t.id === vtTokDe(MESA.uid));
-  return `<h3>Tablero</h3>${E ? `<p class="small">${E.g.t === 'no' ? 'Sin cuadrícula' : (VT_FORMAS.find(f => f[0] === E.g.t) || [])[1]} · 1 casilla = <b>${vtM(E.g.u)}</b></p>` : ''}
+  return `<div class="v8-ph"><b>Mi ficha en el tablero</b><button type="button" class="v8-x" data-a="v8-cierra" aria-label="Cerrar el panel">${vi('equis')}</button></div>${E ? `<p class="small">${E.g.t === 'no' ? 'Sin cuadrícula' : (VT_FORMAS.find(f => f[0] === E.g.t) || [])[1]} · 1 casilla = <b>${vtM(E.g.u)}</b></p>` : ''}
     ${E && E.sf ? '<p class="small muted">Esta escena es solo para mirar: aquí no van las fichas de los personajes.</p>' : E ? (mio ? `<p class="small muted">${!E.pm ? 'El DM tiene bloqueado el movimiento.' : !vtTurnoOk(mio) ? 'Hay combate: podrás mover tu ficha cuando sea tu turno.' : 'Arrastra tu ficha para moverla: verás los metros que recorres y tu velocidad.'}</p><button type="button" class="btn sm" data-a="vt-mi-img">${vi('img')} Imagen de mi ficha</button>${v4MiLuzHTML(E)}` : `<p class="small muted">Aún no tienes ficha en esta escena.</p><button type="button" class="btn primary" data-a="vt-mi-pon"${E.pm ? '' : ' disabled'}>Poner mi ficha</button>`) : '<p class="small muted">Cuando el DM muestre una escena aparecerá aquí.</p>'}${v5PanelGal()}
     <p class="small muted">Arrastra el fondo para desplazarte, usa la rueda o dos dedos para acercar, y la regla para medir en metros. Al seleccionar tu ficha aparece su barra: girarla (Q y E), voltearla (F), imagen, luz y rótulo; también la mueves con las flechas. A la izquierda tienes también el área de un conjuro, dibujar y señalar un punto.</p>`;
 }
 function vtPanelDM() {
   const tabs = [['escenas', 'Escenas'], ['cuadri', 'Cuadrícula'], ['fichas', 'Fichas']]; const E = vtEsc();
-  const cab = `<div class="tabs vt-tabs" role="tablist">${tabs.map(([k, l]) => `<button type="button" class="tab" role="tab" data-a="vt-ptab" data-v="${k}" aria-selected="${VTT.tab === k}">${l}</button>`).join('')}</div>`;
+  // v60: cada parte se abre desde la barra de la derecha; aquí solo va su título y la equis para cerrarlo
+  const cab = `<div class="v8-ph"><b>${V8_PANEL[VTT.tab] || (tabs.find(x => x[0] === VTT.tab) || tabs[0])[1]}</b><button type="button" class="v8-x" data-a="v8-cierra" aria-label="Cerrar el panel">${vi('equis')}</button></div>`;
   return cab + (VTT.tab === 'cuadri' ? vtPGrid(E) : VTT.tab === 'fichas' ? vtPFichas(E) : vtPEsc());
 }
 function vtPEsc() {
@@ -9041,6 +9161,101 @@ function v7Monta() {
   const tab = document.getElementById('vt-tab'); if (!tab) return;
   tab.addEventListener('pointermove', e => { if (V7.f === 'v' && V7.poli.length && v7On() && !e.target.closest('.vt-ui')) { V7.cur = vtMundo(vtPos(e)); vtPideGrid(); } });
 }
+
+// ---------- v60 · diseño arcano, etapa 2: el tablero ocupa toda la pantalla, con barras flotantes (como en Owlbear) ----------
+// Arriba a la izquierda, el sello de la sala con su menú; debajo, las herramientas (con su nombre al pasar el ratón) y sus
+// opciones al lado; a la derecha, la barra de acciones: cada botón abre su panel encima del tablero, de uno en uno;
+// abajo a la derecha, el zoom. Lo que ya había (barra de la ficha, combate, historial, escenarios) sigue igual por dentro.
+Object.assign(VI, {
+  cuadri: '<path d="M10 10h44v44H10zM10 25h44M10 39h44M25 10v44M39 10v44"/>',
+  fichas: '<circle cx="23" cy="25" r="12"/><circle cx="42" cy="40" r="12"/><path d="M17 25h12M36 40h12"/>',
+  comb: '<path d="M12 12l27 27M33 45l12-12M40 40l11 11M52 12L25 39M19 33l12 12M24 40l-11 11"/>',
+  hist: '<path d="M20 10h30v38a6 6 0 0 1-6 6H16a6 6 0 0 1-6-6v-6h30v6"/><path d="M28 22h14M28 32h14"/>',
+  jug: '<circle cx="32" cy="21" r="10"/><path d="M13 54c2-11 9-17 19-17s17 6 19 17"/>',
+  salir: '<path d="M28 12H12v40h16M38 20l12 12-12 12M50 32H24"/>',
+  casa: '<path d="M10 30L32 12l22 18M16 26v26h32V26M27 52V38h10v14"/>',
+  pantalla: '<path d="M10 24V10h14M10 10l14 14M54 24V10H40M54 10L40 24M10 40v14h14M10 54l14-14M54 40v14H40M54 54L40 40"/>',
+  ventana: '<path d="M24 10v14H10M10 10l14 14M40 10v14h14M54 10L40 24M24 54V40H10M10 54l14-14M40 54V40h14M54 54L40 40"/>',
+  abajo: '<path d="M20 26l12 12 12-12"/>',
+  estrella: '<path d="M32 6l6 18 18 2-14 11 5 18-15-10-15 10 5-18L8 26l18-2z"/>',
+});
+const V8 = { menu: false };
+VTT.full = true; // siempre a pantalla completa: el menú de la página se recoge mientras se juega en el tablero
+const V8_PANEL = { escenas: 'Escenas', cuadri: 'Cuadrícula', fichas: 'Fichas y combate', jug: 'Mi ficha en el tablero' };
+function v8Tips(root) { // el nombre de cada botón sale al pasar el ratón, en un rótulo del diseño (no el aviso del navegador)
+  (root || document).querySelectorAll('.vt-herr button[title], .vt-zoom button[title], .v8-acc button[title]').forEach(b => { b.dataset.tip = b.title; if (!b.getAttribute('aria-label')) b.setAttribute('aria-label', b.title); b.removeAttribute('title'); });
+}
+function v8Monta() {
+  const tab = document.getElementById('vt-tab'); if (!tab) return; document.body.classList.add('vt-full');
+  if (!document.getElementById('v8-sala')) tab.insertAdjacentHTML('beforeend', '<div class="vt-ui v8-sala" id="v8-sala"></div><div class="vt-ui v8-acc" id="v8-acc" role="toolbar" aria-label="Paneles del tablero" aria-orientation="vertical"></div>');
+  const z = tab.querySelector('.vt-zoom'); if (z && !z.querySelector('[data-a="v8-fs"]') && document.fullscreenEnabled) z.insertAdjacentHTML('beforeend', `<button type="button" data-a="v8-fs" title="Pantalla completa del dispositivo" aria-pressed="false">${vi('pantalla')}</button>`);
+  v8Tips(tab); V8.menu = false; if (window.innerWidth <= 760 && VTT.panel) VTT.panel = false;
+}
+function v8Abierto(k) {
+  if (k === 'tira') return !!VTT.tira; if (k === 'hist') return !!MESA.panel;
+  if (k === 'comb') return document.body.classList.contains('comb-on') && !document.body.classList.contains('comb-plegado');
+  return !!VTT.panel && (vtDM() ? VTT.tab === k : k === 'jug');
+}
+function v8Pinta(E) {
+  const sa = document.getElementById('v8-sala'), ac = document.getElementById('v8-acc'); if (!sa || !ac) return;
+  const dm = vtDM(), act = vtActiva(), s = mesaSalaDoc() || {}; const como = dm && E && VTT.como ? vtToks(E).find(t => t.id === VTT.como) : null;
+  const est = !E ? (dm ? 'Sin escena' : 'Esperando al DM') : !dm ? 'Tablero de la mesa' : act === E.id ? 'A la vista de los jugadores' : 'Solo la ves tú';
+  const fs = !!document.fullscreenElement;
+  let h = `<button type="button" class="v8-pill${dm && E && act === E.id ? ' vista' : ''}" data-a="v8-menu" aria-expanded="${V8.menu}" aria-haspopup="menu" aria-controls="v8-menu"><span class="v8-sello">${vi('estrella')}</span><span class="v8-pt"><b>${esc(E ? E.n : 'Tablero')}</b><small>${esc(s.nombre || 'Mesa online')} · ${est}</small></span>${vi('abajo')}</button>`;
+  if (V8.menu) {
+    const it = (ico, txt, attrs, cls) => `<button type="button" class="v8-mi${cls ? ' ' + cls : ''}" role="menuitem" ${attrs}>${vi(ico)}<span>${txt}</span></button>`;
+    h += `<div class="v8-menu" id="v8-menu" role="menu" aria-label="Menú de la sala">
+      ${dm && E && act !== E.id ? it('play', 'Mostrar a los jugadores', `data-a="vt-mostrar" data-id="${esc(E.id)}"`, 'pri') : ''}${dm && E && act === E.id ? it('noojo', 'Dejar de mostrar esta escena', 'data-a="vt-quitar"') : ''}
+      ${como ? it('ojo', 'Volver a verlo todo', `data-a="v4-como" data-id="${esc(como.id)}"`) : ''}
+      <a class="v8-mi" role="menuitem" href="#${dm ? 'mesa-dm' : 'mesa-sala'}">${vi(dm ? 'jug' : 'fichas')}<span>${dm ? 'La sala y sus jugadores' : 'Mi ficha en la sala'}</span></a>
+      ${it('hist', 'Historial de la mesa', 'data-a="v8-acc" data-v="hist"')}
+      ${document.fullscreenEnabled ? it(fs ? 'ventana' : 'pantalla', fs ? 'Salir de la pantalla completa' : 'Pantalla completa del dispositivo', 'data-a="v8-fs"') : ''}
+      <span class="v8-sep" role="separator"></span>
+      <a class="v8-mi" role="menuitem" href="#mesa">${vi('salir')}<span>Volver a Mesa online</span></a><a class="v8-mi" role="menuitem" href="#inicio">${vi('casa')}<span>Inicio de la página</span></a>
+      <div class="v8-est">${mesaVivoHTML()}</div></div>`;
+  }
+  if (sa._h !== h) { sa._h = h; sa.innerHTML = h; }
+  const L = (dm ? [['escenas', 'escenas'], ['cuadri', 'cuadri'], ['fichas', 'fichas'], ['tira', 'play', 'Escenarios preparados (abajo)']] : [['jug', 'jug']]).map(([k, i, t]) => [k, i, t || V8_PANEL[k]]);
+  const c = combActual(); const n = c ? combOrden(c).length : 0;
+  const bt = ([k, i, t], extra) => `<button type="button"${k === 'comb' && c ? ' class="vivo"' : ''} data-a="v8-acc" data-v="${k}" data-tip="${t}" aria-label="${t}" aria-pressed="${v8Abierto(k)}">${vi(i)}${extra || ''}</button>`;
+  const a = L.map(x => bt(x)).join('') + '<span class="v8-sep" aria-hidden="true"></span>' + bt(['comb', 'comb', c ? 'Combate' : dm ? 'Combate (empieza en «Fichas y combate»)' : 'Combate (ahora no hay)'], n ? `<b class="v8-n">${n}</b>` : '') + bt(['hist', 'hist', 'Historial de la mesa']);
+  if (ac._h !== a) { ac._h = a; ac.innerHTML = a; }
+  const f = VTT.el && VTT.el.querySelector('.vt-zoom [data-a="v8-fs"]'); if (f && f.getAttribute('aria-pressed') !== String(fs)) { f.setAttribute('aria-pressed', String(fs)); f.innerHTML = vi(fs ? 'ventana' : 'pantalla'); f.dataset.tip = fs ? 'Salir de la pantalla completa' : 'Pantalla completa del dispositivo'; f.setAttribute('aria-label', f.dataset.tip); }
+}
+function v8Cierra(salvo) { // un panel a la vez, como en Owlbear
+  if (salvo !== 'panel' && VTT.panel) { VTT.panel = false; lsSet('forja-vt-panel', false); }
+  if (salvo !== 'hist' && MESA.panel) { MESA.panel = false; mesaPanelRender(); }
+  if (salvo !== 'comb' && document.body.classList.contains('comb-on') && COMB.abierto) { COMB.abierto = false; lsSet('forja-comb-abierto', false); combRender(true); }
+}
+async function v8Fs() { try { if (document.fullscreenElement) await document.exitFullscreen(); else await document.documentElement.requestFullscreen({ navigationUI: 'hide' }); } catch (_) { toast('Este dispositivo no deja usar la pantalla completa.'); } }
+document.addEventListener('fullscreenchange', () => { if (VTT.el) { vtAlto(); vtPideGrid(); v8Pinta(vtEsc()); } });
+document.addEventListener('click', ev => {
+  const b = ev.target.closest('[data-a]'); const a = b && b.dataset.a;
+  if (V8.menu && !ev.target.closest('.v8-pill')) { V8.menu = false; setTimeout(() => v8Pinta(vtEsc()), 0); } // cualquier clic fuera de la píldora (o en una opción) cierra el menú
+  if (!a || !/^v8-/.test(a)) return; ev.preventDefault();
+  if (a === 'v8-menu') { V8.menu = !V8.menu; v8Pinta(vtEsc()); if (V8.menu) setTimeout(() => { const m = document.querySelector('#v8-menu .v8-mi'); if (m) m.focus(); }, 0); return; }
+  if (a === 'v8-fs') { v8Fs(); return; }
+  if (a === 'v8-cierra') { VTT.panel = false; lsSet('forja-vt-panel', false); vtPinta(true); return; }
+  if (a !== 'v8-acc') return; const k = b.dataset.v, dm = vtDM();
+  if (k === 'tira') { VTT.tira = !VTT.tira; lsSet('forja-vt-tira', VTT.tira); vtPinta(true); return; }
+  if (k === 'hist') { const on = !MESA.panel; if (on) v8Cierra('hist'); MESA.panel = on; mesaPanelRender(); vtPinta(true); return; }
+  if (k === 'comb') {
+    if (!combActual()) { if (dm) { v8Cierra('panel'); VTT.panel = true; VTT.tab = 'fichas'; lsSet('forja-vt-panel', true); vtPinta(true); } else toast('Ahora no hay combate en la mesa.'); return; }
+    const on = !COMB.abierto; if (on) v8Cierra('comb'); COMB.abierto = on; lsSet('forja-comb-abierto', on); combRender(true); vtPinta(true); return;
+  }
+  if (v8Abierto(k)) VTT.panel = false; else { v8Cierra('panel'); VTT.panel = true; if (dm) VTT.tab = k; }
+  lsSet('forja-vt-panel', VTT.panel); vtPinta(true);
+});
+// si se abre el combate (al empezarlo o al volver a la página) con un panel abierto, el panel se cierra: uno a la vez
+V8.comb = false;
+new MutationObserver(() => {
+  const b = document.body.classList, on = b.contains('vt-on') && b.contains('comb-on') && !b.contains('comb-plegado');
+  if (on && !V8.comb && VTT.el && (VTT.panel || MESA.panel)) { if (VTT.panel) { VTT.panel = false; lsSet('forja-vt-panel', false); } if (MESA.panel) { MESA.panel = false; mesaPanelRender(); } vtPinta(true); }
+  V8.comb = on;
+}).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape' || !V8.menu) return; e.preventDefault(); e.stopImmediatePropagation(); V8.menu = false; v8Pinta(vtEsc()); const p = document.querySelector('.v8-pill'); if (p) p.focus();
+}, true);
 
 
 // ---------- render y rutas ----------
