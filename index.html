@@ -4257,9 +4257,11 @@ function rollFree(expr, label) {
 const DICE3D_URL = './lib/open-dice-dnd.es.js';
 const DICE3D_GLTF_URL = './lib/open-dice-dnd-gltf.es.js';
 const D3 = { pref: lsGet('forja-dados', '3d'), st: 'off', p: null, roller: null, mod: null, el: null, hideT: null, err: '' };
-// Diseño «Hielo» de los dados 3D. Las aristas son una capa de color (no hay metal verde) y en el d10/d100
-// solo se pintan los lados 1 y 2 de su triángulo: el lado 0 es la unión con el cinturón, en el mismo plano.
-const HIELO_NARANJA = '#F05A00', HIELO_BORDE = '#3A1200', HIELO_VERDE = '#7CF27A';
+// Diseño «Hielo» de los dados 3D, con los colores del Digispirit del Hielo: caras #E1F2F6, aristas verdes y números
+// naranjas. Las aristas son una capa de color pegada al borde de cada cara (no hay metal verde) y en el d10/d100 solo
+// se pintan los lados 1 y 2 de su triángulo: el lado 0 es la unión con el cinturón, en el mismo plano.
+const HIELO_NARANJA = '#F05A00', HIELO_BORDE = '#3A1200', HIELO_VERDE = '#7CF27A', HIELO_CARA = '#E1F2F6';
+const HIELO_ARISTA = '#3CCB3A'; // la capa pintada sobre el hielo se aclara: este verde se ve como el #7CF27A de los tubos del d20
 function simboloHielo() {
   const t = ['M16.5 35.5H39.5V57L18.5 71V106', 'M102.5 35.5H79.5V57L100.5 71V106', 'M59.5 28.5V104'].map(d => `<path d="${d}"/>`).join('');
   return 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="3.5 4 112 112"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><g stroke="${HIELO_BORDE}" stroke-width="19">${t}</g><g stroke="${HIELO_NARANJA}" stroke-width="9">${t}</g></g><circle cx="59.5" cy="13.5" r="9" fill="${HIELO_BORDE}"/><circle cx="59.5" cy="13.5" r="4.5" fill="${HIELO_NARANJA}"/></svg>`);
@@ -4282,37 +4284,37 @@ async function cargaD20Cristal(mod) {
 }
 function registraHielo(mod, d20Modelo) {
   try {
-    const v = (s, j) => { const a = Math.PI * 2 * j / s; return (Math.cos(a) * 0.975).toFixed(4) + ' ' + (Math.sin(a) * 0.975).toFixed(4); };
-    const lado = (s, j) => ({ d: 'M ' + v(s, j) + ' L ' + v(s, (j + 1) % s), stroke: 0.16, fill: false });
+    const v = (s, j) => { const a = Math.PI * 2 * j / s; return (Math.cos(a) * 0.99).toFixed(4) + ' ' + (Math.sin(a) * 0.99).toFixed(4); };
+    const lado = (s, j) => ({ d: 'M ' + v(s, j) + ' L ' + v(s, (j + 1) % s), stroke: 0.22, fill: false });
     const todos = s => Array.from({ length: s }, (_, j) => lado(s, j));
-    try { mod.registerDecorArt('borde-hielo', { tri: todos(3), triCorners: todos(3), square: todos(4), pent: todos(5), kite: [lado(3, 1), lado(3, 2)] }); } catch (_) { /* ya estaba registrada */ }
+    try { mod.registerDecorArt('arista-hielo', { tri: todos(3), triCorners: todos(3), square: todos(4), pent: todos(5), kite: [lado(3, 1), lado(3, 2)] }); } catch (_) { /* ya estaba registrada */ }
     // el d20 lleva vetas más suaves y contorno más grueso para que sus números, más pequeños, se lean bien
     const diseno = (id, vetas, contorno, escala = 1, modelo = null) => mod.registerDiceSet({
       id, name: 'Hielo', family: 'glass',
-      body: { color: '#9FD8F0', depthColor: '#1F6E9E', vignette: 0.9, texture: { kind: 'veins', color2: '#F4FCFF', contrast: vetas, scale: 3, perFace: true }, envMapIntensity: 1.6 },
+      body: { color: HIELO_CARA, depthColor: '#B5DCEA', vignette: 0.6, texture: { kind: 'veins', color2: '#FFFFFF', contrast: vetas, scale: 3, perFace: true }, envMapIntensity: 1.3 },
       edge: { metal: 'bronze' }, // marca: el bisel de bronce se tiñe de verde en tiñeHielo
       numeral: { color: HIELO_NARANJA, style: 'flat', outline: { color: HIELO_BORDE, width: contorno }, scale: escala },
-      decor: [{ art: 'borde-hielo', color: HIELO_VERDE, relief: 0 }],
+      decor: [{ art: 'arista-hielo', color: HIELO_ARISTA, relief: 0 }],
       decals: { d20: { '20': { src: simboloHielo(), scale: modelo ? 1.08 : 0.67 } } },
       ...(modelo ? { models: { d20: modelo } } : {}),
-      swatch: ['#9FD8F0', HIELO_VERDE, HIELO_NARANJA],
+      swatch: [HIELO_CARA, HIELO_VERDE, HIELO_NARANJA],
     }, { replace: true });
-    diseno('hielo', 0.55, 0.07); diseno('hielo-d4', 0.4, 0.1, 1.9);
+    diseno('hielo', 0.25, 0.07); diseno('hielo-d4', 0.25, 0.1, 1.9);
     D3.d20Cristal = false;
     if (d20Modelo) { try { diseno('hielo-d20', 0.3, 0.09, 1, d20Modelo); D3.d20Cristal = true; } catch (_) { /* sin modelo: el d20 de siempre */ } }
-    if (!D3.d20Cristal) diseno('hielo-d20', 0.3, 0.09);
+    if (!D3.d20Cristal) diseno('hielo-d20', 0.2, 0.09);
     return true;
   } catch (_) { return false; }
 }
-// La librería solo admite biseles de metal; los del diseño Hielo (bronce) se tiñen de verde, y su d20 se agranda un poco.
+// La librería solo admite biseles de metal; los del diseño Hielo (bronce) se tiñen de verde mate, sin brillo, y su d20 se agranda un poco.
 function tiñeHielo(o) {
   if (D3.d20Cristal && o && !o.isMesh && typeof o.getObjectByName === 'function' && !o.userData.hieloGrande && o.getObjectByName('nucleo')) {
     o.scale.multiplyScalar(1.15); o.userData.hieloGrande = true; return;
   }
   const mats = o && o.isMesh && Array.isArray(o.material) ? o.material : null; const e = mats && mats[0];
   if (!e || !e.color || e.metalness !== 1 || e.color.getHexString() !== 'b07a3a') return;
-  e.color.set(HIELO_VERDE); e.metalness = 0.25; e.roughness = 0.3;
-  if (e.emissive) { e.emissive.set('#1E5A1C'); e.emissiveIntensity = 0.4; }
+  e.color.set(HIELO_VERDE); e.metalness = 0; e.roughness = 0.95;
+  if (e.emissive) { e.emissive.set('#000000'); e.emissiveIntensity = 0; }
   e.needsUpdate = true;
   if (mats.length >= 21) o.scale.multiplyScalar(1.15);
 }
