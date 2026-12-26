@@ -4295,7 +4295,7 @@ function registraHielo(mod, d20Modelo) {
     // vértice y un poco hacia él (offset 0,03 en esa dirección)
     const sim = simboloHielo(), giro = -30 * Math.PI / 180;
     const simbolos = modelo => ({
-      d6: { '6': { src: sim, scale: 0.8 } }, d8: { '8': { src: sim, scale: 0.62 } }, d12: { '12': { src: sim, scale: 0.7 } },
+      d6: { '6': { src: sim, scale: 0.6 } }, d8: { '8': { src: sim, scale: 0.5 } }, d12: { '12': { src: sim, scale: 0.55 } },
       d20: { '20': modelo ? { src: sim, scale: 1, rotation: -30, offsetX: +(-Math.sin(giro) * 0.03).toFixed(4), offsetY: +(Math.cos(giro) * 0.03).toFixed(4) } : { src: sim, scale: 0.67 } },
     });
     const diseno = (id, vetas, contorno, escala = 1, modelo = null) => mod.registerDiceSet({
