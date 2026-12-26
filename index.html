@@ -4280,7 +4280,9 @@ async function cargaD20Cristal(mod) {
   const carga = await Promise.race([intento, new Promise(r => setTimeout(() => r(null), 5000))]).catch(() => null);
   if (!carga) return null;
   mod.setModelLoader(carga);
-  return { src: HIELO_D20_GLB, ...HIELO_D20_MODELO, numeral: { color: HIELO_NARANJA, outline: { color: HIELO_BORDE, width: 0.1 } } };
+  // la etiqueta del 20 es 1,8 veces mayor: así cabe el símbolo grande del boceto sin recortarse
+  const labels = HIELO_D20_MODELO.labels.map(l => (l.value === 20 ? { ...l, size: l.size * 1.8 } : l));
+  return { src: HIELO_D20_GLB, ...HIELO_D20_MODELO, labels, numeral: { color: HIELO_NARANJA, outline: { color: HIELO_BORDE, width: 0.1 } } };
 }
 function registraHielo(mod, d20Modelo) {
   try {
@@ -4289,13 +4291,20 @@ function registraHielo(mod, d20Modelo) {
     const todos = s => Array.from({ length: s }, (_, j) => lado(s, j));
     try { mod.registerDecorArt('arista-hielo', { tri: todos(3), triCorners: todos(3), square: todos(4), pent: todos(5), kite: [lado(3, 1), lado(3, 2)] }); } catch (_) { /* ya estaba registrada */ }
     // el d20 lleva vetas más suaves y contorno más grueso para que sus números, más pequeños, se lean bien
+    // el símbolo sustituye al número más alto del d6, d8, d12 y d20; en el d20 de cristal va girado -30° para apuntar a un
+    // vértice y un poco hacia él (offset 0,03 en esa dirección)
+    const sim = simboloHielo(), giro = -30 * Math.PI / 180;
+    const simbolos = modelo => ({
+      d6: { '6': { src: sim, scale: 0.8 } }, d8: { '8': { src: sim, scale: 0.62 } }, d12: { '12': { src: sim, scale: 0.7 } },
+      d20: { '20': modelo ? { src: sim, scale: 1, rotation: -30, offsetX: +(-Math.sin(giro) * 0.03).toFixed(4), offsetY: +(Math.cos(giro) * 0.03).toFixed(4) } : { src: sim, scale: 0.67 } },
+    });
     const diseno = (id, vetas, contorno, escala = 1, modelo = null) => mod.registerDiceSet({
       id, name: 'Hielo', family: 'glass',
       body: { color: HIELO_CARA, depthColor: '#B5DCEA', vignette: 0.6, texture: { kind: 'veins', color2: '#FFFFFF', contrast: vetas, scale: 3, perFace: true }, envMapIntensity: 1.3 },
       edge: { metal: 'bronze' }, // marca: el bisel de bronce se tiñe de verde en tiñeHielo
       numeral: { color: HIELO_NARANJA, style: 'flat', outline: { color: HIELO_BORDE, width: contorno }, scale: escala },
       decor: [{ art: 'arista-hielo', color: HIELO_ARISTA, relief: 0 }],
-      decals: { d20: { '20': { src: simboloHielo(), scale: modelo ? 1.08 : 0.67 } } },
+      decals: simbolos(modelo),
       ...(modelo ? { models: { d20: modelo } } : {}),
       swatch: [HIELO_CARA, HIELO_VERDE, HIELO_NARANJA],
     }, { replace: true });
