@@ -1348,6 +1348,26 @@ body.vt-full .vt-turno { top: 58px; }
 .vt-pubw { left: 50%; top: 10px; transform: translateX(-50%); display: flex; gap: 8px; align-items: center; background: rgba(9,8,23,.92); border: 1px solid var(--line-hi); border-radius: 10px; padding: 5px 10px; }
 .vt-pubw small { color: var(--gold-hi); font-size: .78rem; white-space: nowrap; }
 .vt-pubw button[disabled] { opacity: .7; cursor: default; }
+/* v66a · interruptor «Cambios activos / Cambios sin publicar» */
+.vt-modo { display: inline-flex; border: 1px solid var(--gold); box-shadow: inset 0 0 0 2px #0b0a1f, inset 0 0 0 3px var(--dob); padding: 3px; gap: 3px; background: #0b0a1f; }
+.vt-modo button { border: 1px solid transparent; background: none; color: var(--muted); font: 600 .8rem/1.2 var(--font-ui); padding: 5px 10px; cursor: pointer; white-space: nowrap; letter-spacing: .02em; }
+.vt-modo button:hover { color: var(--gold-hi); border-color: var(--dob); }
+.vt-modo button[aria-pressed="true"] { background: linear-gradient(180deg, #b8291f, #74150f); border-color: var(--gold-hi); color: #fff3dc; cursor: default; }
+.vt-modo button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
+.vt-modo .ct { display: none; }
+.vt-pubw .vt-envivo { display: inline-flex; align-items: center; gap: 7px; color: #9fe8b0; }
+.vt-envivo i { width: 9px; height: 9px; border-radius: 50%; background: #3ddc6a; flex: none; animation: vt-pulso 1.8s ease-out infinite; }
+.vt-envivo.va i { background: var(--gold-hi); animation-duration: .7s; } .vt-pubw .vt-envivo.va { color: var(--gold-hi); }
+@keyframes vt-pulso { 0% { box-shadow: 0 0 0 0 rgba(61,220,106,.6); } 75%, 100% { box-shadow: 0 0 0 7px rgba(61,220,106,0); } }
+@media (prefers-reduced-motion: reduce) { .vt-envivo i { animation: none; } }
+.vt-pubw small.mal { color: #ff9b8a; } .vt-pubw small.ok { color: var(--muted); }
+/* v66a · teclas: en las opciones de muros y en los botones de herramientas (solo con ratón) */
+.vt-opc .chip kbd { margin-left: 5px; }
+.vt-opc kbd { display: inline-block; min-width: 1.35em; padding: 1px 4px; border: 1px solid currentColor; border-radius: 2px; font: 700 .66rem/1.1 var(--font-ui); text-align: center; opacity: .72; }
+.vt-opc .chip[aria-pressed="true"] kbd { opacity: .9; }
+.vt-opc .vt-teclas { line-height: 1.7; }
+@media (hover: none) { .vt-opc kbd, .vt-opc .vt-teclas { display: none; } }
+@media (hover: hover) { .vt-tab .vt-herr button[data-k]::before { content: attr(data-k); position: absolute; right: 2px; bottom: 1px; font: 700 .58rem/1 var(--font-ui); color: var(--gold); opacity: .7; pointer-events: none; } .vt-tab .vt-herr button[data-k][aria-pressed="true"]::before { color: #fff3dc; } }
 
 .vt-vb { display: inline-flex; align-items: center; gap: 6px; }
 .vt-vb svg { width: 18px; height: 18px; flex: none; }
@@ -1465,6 +1485,9 @@ body.vt-on .vt-tab .vt-pubw { top: 12px; }
 @media (max-width: 760px) {
   body.vt-on .vt-tab .vt-pubw { top: 62px; left: 60px; right: 60px; transform: none; margin: 0 auto; width: fit-content; padding: 4px; }
   body.vt-on .vt-tab .vt-pubw small, body.vt-on .vt-tab .vt-pubw:has(button[disabled]) { display: none; }
+  body.vt-on .vt-tab .vt-pubw small.vt-envivo, body.vt-on .vt-tab .vt-pubw small.mal { display: inline-flex; padding-right: 4px; } .vt-pubw .vt-envivo span { display: none; }
+  .vt-modo .lg { display: none; } .vt-modo .ct { display: inline; } .vt-modo button { padding: 5px 8px; }
+  body.vt-on.vt-full .vt-tab:has(#vt-pubw:not([hidden])) .vt-turno { top: 104px; }
   body.vt-on.vt-full .vt-tab:has(#vt-pubw .btn.primary) .vt-turno { top: 112px; }
   body.vt-on .vt-tab .vt-opc { top: auto; bottom: 8px; left: 60px; right: 60px; width: auto; max-height: 46%; animation-name: v8-sube; }
   body.vt-on .vt-tab:has(#vt-opc:not([hidden])) .vt-tira, body.vt-on .vt-cuerpo.con-panel .vt-tab .vt-tira, body.vt-on .vt-cuerpo.con-panel .vt-tab .vt-zoom { display: none; }
@@ -7713,8 +7736,9 @@ function vtToks(E) {
     const d = VIVO.docs.get(u); const mv = d && d.sala === MESA.salaId ? d.mv : null; if (!mv || mv.e !== E.id || !mv.t || typeof mv.t !== 'object') return;
     Object.entries(mv.t).slice(0, 20).forEach(([id, p]) => {
       if (!Array.isArray(p)) return; const x = vtNum(p[0], 0, -50000, 50000), y = vtNum(p[1], 0, -50000, 50000), z = vtNum(p[2], 0, 0, 9e15); const t = by.get(id);
-      if (t) { if (t.u === u && z > t.z) { t.x = x; t.y = y; t.z = z; } }
-      else if (id === vtTokDe(u) && z > (E.del[id] || 0)) { const n = vtLeeT(id, { x, y, z, k: 'j', u }); out.push(n); by.set(id, n); }
+      const fuera = p[3] === 1 && id === vtTokDe(u); // el jugador quitó su ficha del escenario
+      if (t) { if (t.u === u && z > t.z) { t.x = x; t.y = y; t.z = z; if (fuera) t.fuera = 1; } }
+      else if (!fuera && id === vtTokDe(u) && z > (E.del[id] || 0)) { const n = vtLeeT(id, { x, y, z, k: 'j', u }); out.push(n); by.set(id, n); }
     });
   });
   out.forEach(t => {
@@ -7723,7 +7747,8 @@ function vtToks(E) {
     t.n = (tk && String(tk.n || '').trim().slice(0, 60)) || (r && String(r.n || '').slice(0, 60)) || mesaNombre(t.u); t.c = mesaColor(t.u); t.cl = r && r.k;
     if (tk && vtNum(tk.at, 0, 0, 9e15) >= (t.iz || 0)) { t.img = vtRef(tk.img); t.f = tk.f === 'l' ? 'l' : 'c'; t.r = vtRot(tk.r); t.fx = !!tk.fx; } // gana el cambio más reciente (jugador o DM)
   });
-  return E.sf ? out.filter(t => !v5Pj(t)) : out; // escena solo para mirar: sin fichas de personajes
+  const dentro = out.filter(t => !t.fuera);
+  return E.sf ? dentro.filter(t => !v5Pj(t)) : dentro; // escena solo para mirar: sin fichas de personajes
 }
 const vtTokDe = u => 'p-' + String(u).replace(/[^\w-]/g, '_');
 const vtPuede = t => vtDM() || (t.u === MESA.uid && (vtPub() || {}).pm !== false && vtTurnoOk(t));
@@ -7907,6 +7932,20 @@ const vtLibRef = (id, m) => MESA.uid + '/' + id + '/' + (m.nt || 1);
 VTT.pend = new Set(); VTT.pendPub = false; VTT.tBorr = new Map();
 // lo que movieron los jugadores: se guarda con la próxima publicación, pero no pide publicar
 VTT.pendJ = new Set();
+// v66a · «Cambios activos»: con el interruptor encendido, lo que cambia el DM se publica solo y los jugadores lo ven al momento
+// (junta los cambios de ~0,7 s y nunca espera más de 2,5 s). Con «Cambios sin publicar» queda pendiente hasta «Publicar tablero».
+VTT.activos = lsGet('forja-vt-activos', false) === true; VTT.tAuto = 0; VTT.autoDesde = 0; VTT.autoErr = 0; VTT.enviando = false;
+function vtAuto() {
+  if (!vtDM() || !VTT.activos || !(VTT.pend.size || VTT.pendPub)) return; clearTimeout(VTT.tAuto); const ya = Date.now(); if (!VTT.autoDesde) VTT.autoDesde = ya;
+  const t = VTT.autoErr ? Math.min(30000, 1500 * 2 ** VTT.autoErr) : Math.max(0, Math.min(700, VTT.autoDesde + 2500 - ya));
+  VTT.tAuto = setTimeout(() => { VTT.tAuto = 0; VTT.autoDesde = 0; if (VTT.activos && vtDM()) vtPublicarTodo(false, true); }, t);
+}
+function vtModo(on) {
+  VTT.activos = !!on; lsSet('forja-vt-activos', VTT.activos); clearTimeout(VTT.tAuto); VTT.tAuto = 0; VTT.autoDesde = 0; VTT.autoErr = 0;
+  if (on) { if (VTT.pend.size || VTT.pendPub) vtPublicarTodo(false, true); toast('Cambios activos: los jugadores ven al momento lo que haces en el tablero.'); }
+  else toast('Cambios sin publicar: lo que hagas queda pendiente hasta que pulses «Publicar tablero».');
+  vtBotonPub();
+}
 const vtBorrKey = id => 'forja-vtb-' + MESA.uid + '-' + id;
 function vtSerial(E) { const d = vivoLimpio(E); delete d.id; Object.values(d.tk || {}).forEach(t => { delete t.id; }); return d; }
 function vtBorrador(id, ya) {
@@ -7923,34 +7962,38 @@ function vtRecuperaBorradores() {
     try { const d = JSON.parse(localStorage.getItem(k)); const E = VTT.esc.get(id); if (!d || (E && (d.upd || 0) <= (E.upd || 0))) { localStorage.removeItem(k); continue; } VTT.esc.set(id, vtLee(d, id)); VTT.pend.add(id); if (vtActiva() === id) VTT.pendPub = true; } catch (_) { localStorage.removeItem(k); }
   }
 }
-function vtGuardaPronto(id) { if (!vtDM()) return; VTT.pend.add(id); vtBorrador(id); vtBotonPub(); }
+function vtGuardaPronto(id) { if (!vtDM()) return; VTT.pend.add(id); vtBorrador(id); vtBotonPub(); vtAuto(); }
 function vtBotonPub() {
   const el = document.getElementById('vt-pubw'); if (!el) return; if (!vtDM()) { if (el.innerHTML) el.innerHTML = ''; el.hidden = true; return; }
-  const n = VTT.pend.size + (VTT.pendPub && !VTT.pend.has(vtActiva()) ? 1 : 0);
-  const h = n ? `<button type="button" class="btn primary sm" data-a="vt-publicar" title="Guarda tus escenas y muestra a los jugadores el estado actual del tablero">Publicar tablero</button><small>Cambios sin publicar</small>`
-    : `<button type="button" class="btn ghost sm" disabled>Tablero publicado</button>`;
+  const n = VTT.pend.size + (VTT.pendPub && !VTT.pend.has(vtActiva()) ? 1 : 0), on = VTT.activos;
+  const op = (v, l, c, tit) => `<button type="button" data-a="vt-modo" data-v="${v}" aria-pressed="${c}" title="${tit}">${l}</button>`;
+  const est = on ? (VTT.autoErr ? '<small class="mal">Sin conexión: reintentando…</small>' : `<small class="vt-envivo${n || VTT.enviando ? ' va' : ''}"><i aria-hidden="true"></i><span>${n || VTT.enviando ? 'Enviando…' : 'En vivo'}</span></small>`)
+    : n ? `<button type="button" class="btn primary sm" data-a="vt-publicar" title="Guarda tus escenas y muestra a los jugadores el estado actual del tablero">Publicar tablero</button>` : '<small class="ok">Todo publicado</small>';
+  const h = `<div class="vt-modo" role="group" aria-label="Cómo llegan tus cambios a los jugadores">${op('1', '<span class="lg">Cambios activos</span><span class="ct">Activos</span>', on, 'Los jugadores ven al momento todo lo que cambias')}${op('0', '<span class="lg">Cambios sin publicar</span><span class="ct">Sin publicar</span>', !on, 'Preparas a solas y lo muestras con «Publicar tablero»')}</div>${est}`;
   if (el._h !== h) { el._h = h; el.innerHTML = h; } el.hidden = false;
 }
 // una publicación a la vez; «mostrar» = escena que pasa a ser la que ven los jugadores
-function vtPublicarTodo(mostrar) { const p = (VTT.pubQ || Promise.resolve()).then(() => vtPublicarYa(mostrar)); VTT.pubQ = p.catch(() => {}); return p; }
-async function vtPublicarYa(mostrar) {
+function vtPublicarTodo(mostrar, auto) { const p = (VTT.pubQ || Promise.resolve()).then(() => vtPublicarYa(mostrar, auto)); VTT.pubQ = p.catch(() => {}); return p; }
+async function vtPublicarYa(mostrar, auto) {
   if (!vtDM()) return; const ids = [...new Set([...VTT.pend, ...VTT.pendJ])]; const act = mostrar || vtActiva(); const pub = !!mostrar || VTT.pendPub || ids.includes(act);
-  VTT.pend.clear(); VTT.pendJ.clear(); VTT.pendPub = false; vtBotonPub();
-  for (const id of ids) { await vtGuarda(id); if (!VTT.pend.has(id) && !VTT.pendJ.has(id)) vtBorradorFuera(id); }
-  if (pub && act && VTT.esc.get(act)) vtPublica(act);
-  vtBotonPub(); if (VTT.pend.size) toast('Parte del tablero no se pudo publicar: vuelve a intentarlo.'); else if (!mostrar) toast(pub ? 'Tablero publicado: los jugadores ya ven los cambios.' : 'Escenas guardadas.');
+  VTT.pend.clear(); VTT.pendJ.clear(); VTT.pendPub = false; VTT.enviando = true; vtBotonPub();
+  try { for (const id of ids) { await vtGuarda(id); if (!VTT.pend.has(id) && !VTT.pendJ.has(id)) vtBorradorFuera(id); }
+    if (pub && act && VTT.esc.get(act)) vtPublica(act); } finally { VTT.enviando = false; }
+  if (VTT.pend.size) { if (auto && VTT.activos) { VTT.autoErr++; vtAuto(); } else toast('Parte del tablero no se pudo publicar: vuelve a intentarlo.'); }
+  else { VTT.autoErr = 0; if (!mostrar && !auto) toast(pub ? 'Tablero publicado: los jugadores ya ven los cambios.' : 'Escenas guardadas.'); }
+  vtBotonPub();
 }
 async function vtGuarda(id) {
   clearTimeout(VTT.tSave.get(id)); VTT.tSave.delete(id); const E = VTT.esc && VTT.esc.get(id); if (!E || !MESA.db) return;
   if (VTT.guardando === id) { vtGuardaPronto(id, 600); return; } VTT.guardando = id; const d = vivoLimpio(E); delete d.id; Object.values(d.tk).forEach(t => { delete t.id; });
-  try { await vtIntento(() => MESA.db.doc(vtPriv('esc/' + id)).set(d)); } catch (e) { toast('No se pudo guardar la escena. ' + (((e && e.code) === 'quota_exceeded') ? vtErr(e) : 'Pulsa otra vez «Publicar tablero».')); vtGuardaPronto(id); } finally { VTT.guardando = ''; }
+  try { await vtIntento(() => MESA.db.doc(vtPriv('esc/' + id)).set(d)); } catch (e) { if (!VTT.activos || !VTT.autoErr) toast('No se pudo guardar la escena. ' + (((e && e.code) === 'quota_exceeded') ? vtErr(e) : VTT.activos ? 'Se volverá a intentar solo.' : 'Pulsa otra vez «Publicar tablero».')); vtGuardaPronto(id); } finally { VTT.guardando = ''; }
 }
 function vtEspejo(E) {
   const tk = {}; Object.values(E.tk).forEach(t => { if (t.h || (t.k !== 'j' && vtTapado(E, t.x, t.y))) return; const o = { x: Math.round(t.x * 10) / 10, y: Math.round(t.y * 10) / 10, z: t.z, k: t.k, s: t.s }; ['n', 'img', 'c', 'u'].forEach(k => { if (t[k]) o[k] = t[k]; }); if (t.est && t.est.length) o.est = t.est; if (t.lz) o.lz = t.lz; if (t.f === 'l') o.f = 'l'; if (t.r) o.r = t.r; if (t.fx) o.fx = 1; if (t.iz) o.iz = t.iz; const b = t.m && BESTID.get(t.m); if (b) o.ic = bGrupo(b); if (!t.nv) { o.nv = false; delete o.n; } tk[t.id] = o; });
   return { e: E.id, n: E.n, map: E.map, w: E.w, h: E.h, bg: E.bg, g: E.g, tk, del: E.del, pm: E.pm, pt: E.pt, fog: E.fog, ar: E.ar, dib: E.dib, mu: E.mu, lz: E.lz, vi: E.vi, sf: E.sf, upd: E.upd };
 }
 function vtPublica(id) { clearTimeout(VTT.tPub && VTT.tPub.t); VTT.tPub = null; const E = VTT.esc && VTT.esc.get(id); if (!E || !vtDM()) return; vivoCambia(d => { d.vtt = vivoLimpio(vtEspejo(E)); }); }
-function vtPublicaPronto(id) { if (!vtDM()) return; VTT.pendPub = true; vtBotonPub(); }
+function vtPublicaPronto(id) { if (!vtDM()) return; VTT.pendPub = true; vtBotonPub(); vtAuto(); }
 function vtCambia(fn) {
   const E = vtDM() && VTT.esc && VTT.esc.get(VTT.vista); if (!E) return; fn(E); E.upd = vtZ(E.upd);
   vtGuardaPronto(E.id, 1500); if (vtActiva() === E.id) vtPublicaPronto(E.id, 120); vtPinta();
@@ -7959,6 +8002,11 @@ function vtCambia(fn) {
 function vtConsolida() {
   if (!vtDM() || !VTT.esc) return; const E = VTT.esc.get(vtActiva()); if (!E) return; let n = 0;
   vtToks(E).forEach(t => { const k = E.tk[t.id]; if (!k) { if (t.k === 'j') { E.tk[t.id] = vtLeeT(t.id, t); n++; } } else if (t.z > k.z) { k.x = t.x; k.y = t.y; k.z = t.z; n++; } });
+  mesaMiembros().forEach(u => { // fichas que su jugador quitó del escenario
+    const d = VIVO.docs.get(u), mv = d && d.sala === MESA.salaId ? d.mv : null, id = vtTokDe(u); const p = mv && mv.e === E.id && mv.t && typeof mv.t === 'object' ? mv.t[id] : null;
+    if (!Array.isArray(p) || p[3] !== 1) return; const z = vtNum(p[2], 0, 0, 9e15), k = E.tk[id];
+    if (k && z > k.z) { delete E.tk[id]; E.del[id] = Math.max(E.del[id] || 0, z); if (VTT.sel === id) VTT.sel = ''; n++; }
+  });
   if (n) { E.upd = vtZ(E.upd); VTT.pendJ.add(E.id); vtBorrador(E.id); }
 }
 function vtCambio() { v3Recibe(); vtConsolida(); if (!vtDM()) { const p = vtPub(); if (p && p.map && vtRuta()) vtImg(p.map, true); vtVistoMapa(); vtMiAspecto(); v5Adopta(); const id = p ? p.id : ''; if (VTT.avis !== undefined && VTT.avis !== id && id && !vtRuta()) toast('El DM muestra «' + p.n + '». Ábrelo en «Tablero».'); VTT.avis = id; }
@@ -8110,7 +8158,7 @@ function vtPanel(forzar) {
 function vtPanelJug() {
   const E = vtEsc(); const mio = E && vtToks(E).find(t => t.id === vtTokDe(MESA.uid));
   return `<div class="v8-ph"><b>Mi ficha en el tablero</b><button type="button" class="v8-x" data-a="v8-cierra" aria-label="Cerrar el panel">${vi('equis')}</button></div>${E ? `<p class="small">${E.g.t === 'no' ? 'Sin cuadrícula' : (VT_FORMAS.find(f => f[0] === E.g.t) || [])[1]} · 1 casilla = <b>${vtM(E.g.u)}</b></p>` : ''}
-    ${E && E.sf ? '<p class="small muted">Esta escena es solo para mirar: aquí no van las fichas de los personajes.</p>' : E ? (mio ? `<p class="small muted">${!E.pm ? 'El DM tiene bloqueado el movimiento.' : !vtTurnoOk(mio) ? 'Hay combate: podrás mover tu ficha cuando sea tu turno.' : 'Arrastra tu ficha para moverla: verás los metros que recorres y tu velocidad.'}</p><button type="button" class="btn sm" data-a="vt-mi-img">${vi('img')} Imagen de mi ficha</button>${v4MiLuzHTML(E)}` : `<p class="small muted">Aún no tienes ficha en esta escena.</p><button type="button" class="btn primary" data-a="vt-mi-pon"${E.pm ? '' : ' disabled'}>Poner mi ficha</button>`) : '<p class="small muted">Cuando el DM muestre una escena aparecerá aquí.</p>'}${v5PanelGal()}
+    ${E && E.sf ? '<p class="small muted">Esta escena es solo para mirar: aquí no van las fichas de los personajes.</p>' : E ? (mio ? `<p class="small muted">${!E.pm ? 'El DM tiene bloqueado el movimiento.' : !vtTurnoOk(mio) ? 'Hay combate: podrás mover tu ficha cuando sea tu turno.' : 'Arrastra tu ficha para moverla: verás los metros que recorres y tu velocidad.'}</p><button type="button" class="btn sm" data-a="vt-mi-img">${vi('img')} Imagen de mi ficha</button>${v4MiLuzHTML(E)}<button type="button" class="btn sm ghost" data-a="vt-mi-fuera">${vi('equis')} Quitar mi ficha de este escenario</button>` : `<p class="small muted">Aún no tienes ficha en esta escena.</p><button type="button" class="btn primary" data-a="vt-mi-pon"${E.pm ? '' : ' disabled'}>Poner mi ficha</button>`) : '<p class="small muted">Cuando el DM muestre una escena aparecerá aquí.</p>'}${v5PanelGal()}
     <p class="small muted">Arrastra el fondo para desplazarte, usa la rueda o dos dedos para acercar, y la regla para medir en metros. Al seleccionar tu ficha aparece su barra: girarla (Q y E), voltearla (F), imagen, luz y rótulo; también la mueves con las flechas. A la izquierda tienes también el área de un conjuro, dibujar y señalar un punto.</p>`;
 }
 function vtPanelDM() {
@@ -8211,6 +8259,15 @@ function vtG0(g) { const s = g.c / Math.sqrt(3); return Object.assign({ ox: g.t 
 function vtMostrar(id) {
   const E = VTT.esc && VTT.esc.get(id); if (!E) return; VTT.vista = id; E.upd = vtZ(E.upd); VTT.pend.add(id); vtConsolida(); vtPublicarTodo(id); mesaLog({ k: 'escena', txt: 'Muestra la escena «' + E.n + '»', quien: mesaNombre(MESA.uid) }); toast('Los jugadores ya ven «' + E.n + '».'); vtPinta(true);
 }
+// v66a · el jugador quita su propia ficha del escenario (p. ej. si la puso en una escena que solo es para mirar).
+// No es que el personaje muera: solo sale del tablero, y puede volver con «Poner mi ficha».
+function vtMiFueraPide() { const E = vtPub(); if (!E || vtDM() || !vtToks(E).some(t => t.id === vtTokDe(MESA.uid))) return; vtPregunta('¿Quitar tu ficha de «' + esc(E.n) + '»? Tu personaje no sufre nada: solo deja de estar en este escenario. Puedes volver a ponerla con «Poner mi ficha».', 'mifuera', ''); }
+function vtMiFuera() {
+  const E = vtPub(); if (!E || vtDM()) return; const id = vtTokDe(MESA.uid); const t = vtToks(E).find(x => x.id === id); if (!t) return;
+  vivoCambia(d => { if (!d.mv || d.mv.e !== E.id) d.mv = { e: E.id, t: {} }; d.mv.t[id] = [Math.round(t.x * 10) / 10, Math.round(t.y * 10) / 10, vtZ(t.z), 1]; });
+  if (VTT.sel === id) VTT.sel = ''; toast('Tu ficha ya no está en este escenario.'); vtPinta(true);
+}
+document.addEventListener('click', ev => { const b = ev.target.closest('[data-a="vt-si"][data-act="mifuera"]'); if (!b) return; ev.preventDefault(); ev.stopImmediatePropagation(); closeModal(true); vtMiFuera(); }, true);
 function vtPregunta(txt, act, id) { openModal(`<h2>¿Seguro?</h2><p>${txt}</p><div class="row"><button type="button" class="btn primary" data-a="vt-si" data-act="${act}" data-id="${esc(id || '')}">Sí</button><button type="button" class="btn ghost" data-a="cerrar">No</button></div>`); }
 function vtPide(tit, val, act, id, extra) { openModal(`<h2>${tit}</h2><form data-a="vt-pide" data-act="${act}" data-id="${esc(id || '')}" class="vt-form"><label class="field"><span>${extra || 'Nombre'}</span><input class="input" name="v" maxlength="60" value="${esc(val)}" required></label><div class="row"><button type="submit" class="btn primary">Aceptar</button><button type="button" class="btn ghost" data-a="cerrar">Cancelar</button></div></form>`); const i = document.querySelector('[data-a="vt-pide"] input'); if (i) { i.focus(); i.select(); } }
 async function vtImportaFicha(file, t) { // imagen nueva: a la ficha t (o crea una)
@@ -8238,6 +8295,7 @@ document.addEventListener('click', async ev => {
   if (a === 'vt-mi-img') { vtElige(async f => { if (VTT.sube) return; try { const r = await vtSubir(f, 'ficha'); await vtMiImagen(r.ref); toast('Tu ficha ya tiene imagen.'); } catch (e) { toast(vtErr(e)); } }); return; }
   if (a === 'vt-mi-f') { vtMiImagen(null, t.dataset.v); return; }
   if (a === 'vt-mi-quita') { vtMiImagen('', 'c'); return; }
+  if (a === 'vt-mi-fuera') { vtMiFueraPide(); return; }
   if (a === 'vt-mi-pon') { const E = vtPub(); if (!E || vtDM()) return; const p = vtLugar(E, 1); vivoCambia(d => { if (!d.mv || d.mv.e !== E.id) d.mv = { e: E.id, t: {} }; d.mv.t[vtTokDe(MESA.uid)] = [Math.round(p[0] * 10) / 10, Math.round(p[1] * 10) / 10, vtZ(E.del[vtTokDe(MESA.uid)])]; }); VTT.sel = vtTokDe(MESA.uid); vtPinta(true); return; }
   if (!vtDM() || !VTT.esc) return; const E = vtEsc(); const T = vtTokSel(E); // lo demás es del DM
   switch (a) {
@@ -8246,6 +8304,7 @@ document.addEventListener('click', async ev => {
     case 'vt-ver': VTT.vista = t.dataset.id; VTT.sel = ''; VTT.q = ''; vtPinta(true); return;
     case 'vt-mostrar': vtMostrar(t.dataset.id); return;
     case 'vt-publicar': vtPublicarTodo(); return;
+    case 'vt-modo': if ((t.dataset.v === '1') !== VTT.activos) vtModo(t.dataset.v === '1'); return;
     case 'vt-quitar': vivoCambia(d => { d.vtt = null; }); toast('Los jugadores ya no ven ninguna escena.'); vtPinta(true); return;
     case 'vt-renombra': { const x = VTT.esc.get(t.dataset.id); if (x) vtPide('Nombre de la escena', x.n, 'nombre', x.id); return; }
     case 'vt-copia': { const x = VTT.esc.get(t.dataset.id); if (x) { const c = clone(x); vtEscena(Object.assign(c, { n: (x.n + ' (copia)').slice(0, 60), del: {}, at: Date.now() })); toast('Escena duplicada.'); } return; }
@@ -8380,6 +8439,7 @@ document.addEventListener('keydown', e => {
   else if (e.key === '0') { vtFit(); vtCam(); vtSup(); }
   else if (/^[rv]$/i.test(e.key)) { VTT.herr = /r/i.test(e.key) ? 'regla' : 'mover'; VTT.drag = null; vtPinta(); }
   else if (e.key === 'Delete' && t && vtDM()) vtQuita(t);
+  else if (e.key === 'Delete' && t && !vtDM() && t.u === MESA.uid && v5Pj(t)) vtMiFueraPide();
 });
 document.addEventListener('keyup', e => { if (e.key === ' ') VTT.espacio = false; });
 window.addEventListener('resize', () => { if (VTT.el) { vtAlto(); vtPideGrid(); } });
@@ -8723,8 +8783,9 @@ function vt4Up(d, e, E) {
 }
 function v4OpcHTML(E) {
   const vi = E.vi;
-  if (VTT.herr === 'muro') return `<b>Paredes y puertas</b><div class="chips">${VT_MUROS.map(([k, l]) => `<button type="button" class="chip" data-a="v4-t" data-v="${k}" aria-pressed="${V4.t === k && V4.modo === 'pon'}">${l}</button>`).join('')}<button type="button" class="chip" data-a="v4-modo" data-v="quita" aria-pressed="${V4.modo === 'quita'}">Borrar</button></div>
-    <div class="chips">${VT_MUROF.map(([k, l]) => `<button type="button" class="chip" data-a="v7-f" data-v="${k}" aria-pressed="${V4.modo === 'pon' && V7.f === k}">${l}</button>`).join('')}</div>
+  if (VTT.herr === 'muro') return `<b>Paredes y puertas</b><div class="chips">${VT_MUROS.map(([k, l]) => `<button type="button" class="chip" data-a="v4-t" data-v="${k}" aria-pressed="${V4.t === k && V4.modo === 'pon'}" aria-keyshortcuts="${'MPV'[k]}">${l}<kbd>${'MPV'[k]}</kbd></button>`).join('')}<button type="button" class="chip" data-a="v4-modo" data-v="quita" aria-pressed="${V4.modo === 'quita'}" aria-keyshortcuts="B">Borrar<kbd>B</kbd></button></div>
+    <div class="chips">${VT_MUROF.map(([k, l], i) => `<button type="button" class="chip" data-a="v7-f" data-v="${k}" aria-pressed="${V4.modo === 'pon' && V7.f === k}" aria-keyshortcuts="${i + 1}">${l}<kbd>${i + 1}</kbd></button>`).join('')}</div>
+    <p class="small muted vt-teclas">Teclas: <kbd>W</kbd> abre y cierra los muros · <kbd>M</kbd> <kbd>P</kbd> <kbd>V</kbd> muro, puerta o ventana (con una forma elegida, la convierten) · <kbd>B</kbd> borrar tramos · <kbd>1</kbd>–<kbd>7</kbd> la forma · <kbd>Esc</kbd> salir</p>
     ${V4.modo === 'pon' && V7.f === 'l' ? `<label class="vt-r solo"><span>Pincel (casillas)</span><input class="input sm" type="number" data-a="v7-w" min="1" max="12" step="1" value="${V7.w}"></label>` : ''}
     ${v7Ayuda(E)}
     <div class="row"><button type="button" class="btn sm ghost" data-a="v4-des"${E.mu.length ? '' : ' disabled'}>Deshacer</button><button type="button" class="btn sm ghost" data-a="v4-borra"${E.mu.length ? '' : ' disabled'}>Borrar todos (${E.mu.length})</button></div>${v4VisHTML(vi)}`;
@@ -8914,6 +8975,7 @@ function v5Barra(E) {
     L.push(menu('img', vi('img'), 'Imagen'), menu('luz', vi('luz'), 'Luz', v5LuzT(t) ? ' class="on"' : ''));
     if (dm) { const c = combActual(); const e = c && c.enem && c.enem[t.id]; if (e) L.push(`<button type="button" data-a="v5-mas" class="vt-tbpg" title="PG y estados" aria-label="PG ${e.pg} de ${e.max}">${vi('pg')}<small>${e.pg}</small></button>`); }
     if (dm) L.push(bt('vt-tk-x', vi('equis'), 'Quitar del tablero'), bt('v5-mas', vi('mas3'), 'Más opciones', VTT.mas === t.id ? ' aria-pressed="true"' : ''));
+    else if (pj) L.push(bt('vt-mi-fuera', vi('equis'), 'Quitar mi ficha de este escenario (Supr)'));
     h = L.join('');
   } else V5.menu = '';
   if (el._h !== h) { el._h = h; el.innerHTML = h; }
@@ -9410,7 +9472,7 @@ function v7Barra() {
   const I = v7SelOk(E); let h = '';
   if (I.length) {
     const tipos = new Set(I.map(i => E.mu[i][4])); const bt = (a, ico, tit) => `<button type="button" data-a="${a}" title="${tit}" aria-label="${tit}">${ico}</button>`;
-    h = `<span class="vt-mcnt">${I.length} ${I.length === 1 ? 'tramo' : 'tramos'}</span>${VT_MUROS.map(([k, l]) => `<button type="button" class="vt-ftxt" data-a="v7-tipo" data-v="${k}" aria-pressed="${tipos.size === 1 && tipos.has(k)}" title="Convertir en ${l.toLowerCase()}">${l}</button>`).join('')}${bt('v7-dup', vi('dup'), 'Duplicar')}${bt('v7-x', vi('equis'), 'Borrar (Supr)')}`;
+    h = `<span class="vt-mcnt">${I.length} ${I.length === 1 ? 'tramo' : 'tramos'}</span>${VT_MUROS.map(([k, l]) => `<button type="button" class="vt-ftxt" data-a="v7-tipo" data-v="${k}" aria-pressed="${tipos.size === 1 && tipos.has(k)}" title="Convertir en ${l.toLowerCase()} (${'MPV'[k]})">${l}</button>`).join('')}${bt('v7-dup', vi('dup'), 'Duplicar')}${bt('v7-x', vi('equis'), 'Borrar (Supr)')}`;
   }
   if (el._h !== h) { el._h = h; el.innerHTML = h; } v7Coloca();
 }
@@ -9465,6 +9527,19 @@ document.addEventListener('keydown', e => { // antes que las teclas generales de
   else if (v7SelOk(E).length) { if (e.key === 'Delete' || e.key === 'Backspace') { v7Accion('v7-x'); ok = true; } else if (e.key === 'Escape') { V7.sel = null; ok = true; } }
   if (ok) { e.preventDefault(); e.stopPropagation(); v3Opc(); vtPideGrid(); vtPinta(); }
 }, true);
+// v66a · teclas de la herramienta de muros (solo el DM, con «Paredes y puertas» activa): M muro, P puerta, V ventana,
+// B borrar tramos, 1-7 la forma (en el orden de los botones). Con una forma elegida, M, P y V la convierten.
+// Van antes que las teclas generales: fuera de los muros, P sigue siendo «señalar» y V «mover».
+const V7_TECLA = { m: 0, p: 1, v: 2 };
+document.addEventListener('keydown', e => {
+  if (!VTT.el || !vtRuta() || !$('#modal').hidden || !vtDM() || VTT.herr !== 'muro' || e.ctrlKey || e.metaKey || e.altKey) return; const a = document.activeElement; if (a && /INPUT|SELECT|TEXTAREA/.test(a.tagName)) return;
+  const k = e.key.toLowerCase(), E = vtEsc(); let ok = true;
+  if (k in V7_TECLA) { const t = V7_TECLA[k]; if (V4.modo === 'pon' && v7SelOk(E).length) { v7Accion('v7-tipo', t); } else { V4.t = t; V4.modo = 'pon'; if (V7.f === 'sel') { V7.f = 'linea'; V7.sel = null; } } }
+  else if (k === 'b') { V4.modo = V4.modo === 'quita' ? 'pon' : 'quita'; V7.sel = null; V7.poli = []; V7.cur = null; VTT.drag = null; }
+  else if (/^[1-7]$/.test(k)) { V7.f = VT_MUROF[+k - 1][0]; V4.modo = 'pon'; V7.sel = null; V7.poli = []; V7.cur = null; VTT.drag = null; }
+  else ok = false;
+  if (!ok) return; e.preventDefault(); e.stopImmediatePropagation(); v3Opc(); vtPideGrid(); vtPinta(true);
+}, true);
 function v7Monta() {
   const tab = document.getElementById('vt-tab'); if (!tab) return;
   tab.addEventListener('pointermove', e => { if (V7.f === 'v' && V7.poli.length && v7On() && !e.target.closest('.vt-ui')) { V7.cur = vtMundo(vtPos(e)); vtPideGrid(); } });
@@ -9491,7 +9566,7 @@ const V8 = { menu: false };
 VTT.full = true; // siempre a pantalla completa: el menú de la página se recoge mientras se juega en el tablero
 const V8_PANEL = { escenas: 'Escenas', cuadri: 'Cuadrícula', fichas: 'Fichas y combate', jug: 'Mi ficha en el tablero' };
 function v8Tips(root) { // el nombre de cada botón sale al pasar el ratón, en un rótulo del diseño (no el aviso del navegador)
-  (root || document).querySelectorAll('.vt-herr button[title], .vt-zoom button[title], .v8-acc button[title]').forEach(b => { b.dataset.tip = b.title; if (!b.getAttribute('aria-label')) b.setAttribute('aria-label', b.title); b.removeAttribute('title'); });
+  (root || document).querySelectorAll('.vt-herr button[title], .vt-zoom button[title], .v8-acc button[title]').forEach(b => { const tk = /\(([A-Z])\)$/.exec(b.title); if (tk && b.closest('.vt-herr')) { b.dataset.k = tk[1]; b.setAttribute('aria-keyshortcuts', tk[1]); } b.dataset.tip = b.title; if (!b.getAttribute('aria-label')) b.setAttribute('aria-label', b.title); b.removeAttribute('title'); });
 }
 function v8Monta() {
   const tab = document.getElementById('vt-tab'); if (!tab) return; document.body.classList.add('vt-full');
