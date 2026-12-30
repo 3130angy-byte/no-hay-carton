@@ -1265,7 +1265,9 @@ body.vt-on footer.attr { display: none; }
 .vt-es { position: absolute; left: calc(var(--d) * .1); top: calc(var(--d) * -.5 - 4px / var(--z, 1)); display: flex; gap: calc(2px / var(--z, 1)); pointer-events: none; }
 .vt-es b { font: 700 calc(10px / var(--z, 1)) / 1.35 var(--font-ui); color: #fff3dc; background: var(--red-deep); border: calc(1px / var(--z, 1)) solid var(--red-hi); border-radius: calc(4px / var(--z, 1)); padding: 0 calc(3px / var(--z, 1)); }
 .vt-cae { position: absolute; width: calc(var(--d) * .8); height: calc(var(--d) * .8); left: calc(var(--d) * -.4); top: calc(var(--d) * -.4); color: var(--red-hi); pointer-events: none; display: grid; } .vt-cae svg { width: 100%; height: 100%; filter: drop-shadow(0 0 2px #000); }
-.vt-t.caido .vt-f { filter: grayscale(1) brightness(.5); } .vt-t.invis .vt-f { opacity: .42; }
+.vt-t.caido .vt-f { filter: grayscale(1) brightness(.5); }
+/* v66b: compañero fuera de tu vista */
+.vt-t.sinvista .vt-f { opacity: .5; filter: grayscale(.6) brightness(.8); } .vt-t.sinvista .vt-n { opacity: .6; } .vt-t.invis .vt-f { opacity: .42; }
 .vt-t.turno .vt-f { box-shadow: 0 0 0 calc(4px / var(--z, 1)) var(--gold-hi), 0 0 calc(22px / var(--z, 1)) var(--gold-hi); animation: vtturno 1.3s ease-in-out infinite alternate; }
 @keyframes vtturno { from { box-shadow: 0 0 0 calc(3px / var(--z, 1)) var(--gold), 0 0 calc(10px / var(--z, 1)) var(--gold); } to { box-shadow: 0 0 0 calc(5px / var(--z, 1)) var(--gold-hi), 0 0 calc(26px / var(--z, 1)) var(--gold-hi); } }
 .vt-turno { top: 10px; left: 62px; right: 62px; margin: 0 auto; width: fit-content; max-width: calc(100% - 124px); display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; justify-content: center; background: rgba(9,8,23,.95); border: 1px solid var(--gold); border-radius: 10px; padding: 7px 12px; font-size: .9rem; } .vt-turno b { color: var(--gold-hi); } .vt-turno.mio { background: rgba(120,22,16,.95); border-color: var(--gold-hi); }
@@ -8112,11 +8114,11 @@ function vtTokIn(t, o) {
   return `<span class="vt-f ${t.f === 'l' && i && i.st === 'ok' ? 'libre' : ''}">${cont}</span>${o && o.caido ? `<span class="vt-cae">${vi('equis')}</span>` : ''}${pv}${es}${t.nv && t.n ? `<span class="vt-n">${esc(t.n)}</span>` : ''}${t.h ? `<span class="vt-oc" title="Oculta: solo la ves tú">${vi('noojo')}</span>` : ''}`;
 }
 function vtFichas(E) {
-  const cap = document.getElementById('vt-m2'); const vivos = new Set(); const cmb = combActual(); if (E) vtToks(E).filter(t => vtVisible(E, t)).sort((a, b) => b.s - a.s || a.id.localeCompare(b.id)).forEach((t, i) => {
+  const cap = document.getElementById('vt-m2'); const vivos = new Set(); const cmb = combActual(); V4.sinVista.clear(); if (E) vtToks(E).filter(t => vtVisible(E, t)).sort((a, b) => b.s - a.s || a.id.localeCompare(b.id)).forEach((t, i) => {
     vivos.add(t.id); let el = VTT.dom.get(t.id); const nuevo = !el; if (nuevo) { el = document.createElement('div'); el.className = 'vt-t'; el.dataset.id = t.id; el.tabIndex = 0; cap.appendChild(el); VTT.dom.set(t.id, el); }
     const d = t.s * E.g.c * (t.s < 1 ? 1 : 0.94); const col = t.c || (t.k === 'j' ? '#f2c75c' : t.k === 'm' ? '#d33a2c' : '#b9a585'); const ig = t.img ? (vtImg(t.img) || {}).st : '';
     const o = vtCb(t, cmb); const h = [d, col, t.n, t.nv, t.h, t.img, ig, t.f, t.k, t.m, t.ic, t.cl, o.ver && o.pg, o.max, o.tmp, o.est.join(), o.caido].join('|'); if (el._h !== h) { el._h = h; el.style.setProperty('--d', d + 'px'); el.style.setProperty('--col', col); el.style.setProperty('--pvh', o.ver && o.pg != null ? '9px' : '0px'); el.innerHTML = vtTokIn(t, o); el.setAttribute('aria-label', (t.n || 'Ficha') + (t.h ? ' (oculta)' : '')); }
-    el.classList.toggle('oculta', t.h); el.classList.toggle('turno', o.turno); el.classList.toggle('caido', o.caido); el.classList.toggle('invis', o.est.includes('Invisible')); el.classList.toggle('mia', vtPuede(t)); el.classList.toggle('sel', VTT.sel === t.id); el.style.zIndex = String(10 + i); if (!(V5.rot && V5.rot.id === t.id)) { el.style.setProperty('--rot', (t.r || 0) + 'deg'); el.style.setProperty('--fx', t.fx ? '-1' : '1'); }
+    el.classList.toggle('oculta', t.h); el.classList.toggle('turno', o.turno); el.classList.toggle('caido', o.caido); el.classList.toggle('invis', o.est.includes('Invisible')); el.classList.toggle('sinvista', V4.sinVista.has(t.id)); el.title = V4.sinVista.has(t.id) ? (t.n ? t.n + ': ' : '') + 'fuera de tu vista' : ''; el.classList.toggle('mia', vtPuede(t)); el.classList.toggle('sel', VTT.sel === t.id); el.style.zIndex = String(10 + i); if (!(V5.rot && V5.rot.id === t.id)) { el.style.setProperty('--rot', (t.r || 0) + 'deg'); el.style.setProperty('--fx', t.fx ? '-1' : '1'); }
     if (!(VTT.drag && VTT.drag.k === 'tok' && VTT.drag.id === t.id && VTT.drag.mv)) { if (nuevo) el.classList.add('arr'); el.style.transform = `translate(${t.x}px,${t.y}px)`; if (nuevo) setTimeout(() => el.classList.remove('arr'), 60); }
   });
   VTT.dom.forEach((el, id) => { if (!vivos.has(id)) { el.remove(); VTT.dom.delete(id); if (VTT.sel === id) VTT.sel = ''; } });
@@ -8673,7 +8675,7 @@ document.addEventListener('keydown', e => {
 //   personaje: vivo/<jugador>.r.vo = visión en la oscuridad (m)
 // Muros y puertas cerradas tapan la vista y el paso; las ventanas dejan ver pero no pasar.
 // ======================================================================
-const V4 = { t: 0, modo: 'pon', luz: [6, 6], cache: new Map(), memo: new Map() };
+const V4 = { t: 0, modo: 'pon', luz: [6, 6], cache: new Map(), memo: new Map(), sinVista: new Set() };
 const VT_LUCES = [['Vela', 1.5, 1.5], ['Antorcha', 6, 6], ['Lámpara', 4.5, 9], ['Linterna de capucha', 9, 9], ['Linterna sorda', 18, 18], ['Truco «luz»', 6, 6]];
 const VT_MUROS = [[0, 'Muro'], [1, 'Puerta'], [2, 'Ventana']];
 Object.assign(VI, {
@@ -8726,7 +8728,9 @@ function vtVisible(E, t) {
   const dm = vtDM(); if (dm && !VTT.como) return true;
   if (!dm && t.u === MESA.uid) return true; if (!dm && t.k !== 'j' && vtTapado(E, t.x, t.y)) return false;
   if (!E.vi.on) return true; if (!dm && E.vi.comp && v4Pj(t)) return true; if (dm && t.id === VTT.como) return true;
-  return v4Ve(E, t.x, t.y);
+  if (v4Ve(E, t.x, t.y)) return true;
+  // las fichas del grupo no desaparecen: fuera de tu vista se ven atenuadas (v66b)
+  if (t.k === 'j' && !t.h) { V4.sinVista.add(t.id); return true; } return false;
 }
 // ---------- pintura: lo que no se ve, lo ya explorado, y muros y luces para el DM ----------
 function v4Forma(ctx, E, V, L, P, esc, col) { // recorta y rellena lo visible desde cada ficha (col: 'r,g,b'); la luz con borde suave
